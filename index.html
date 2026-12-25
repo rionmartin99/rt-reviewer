@@ -326,6 +326,11 @@
   .toggle.on { background: linear-gradient(95deg,#32e28e,#55f699); border-color: transparent; }
   .toggle.on::after { transform: translateX(20px); }
   .name-input { width: 100%; margin-top: 7px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(166,132,255,0.45); background: rgba(11,7,45,0.85); font-size: 13.5px; font-weight: 700; color: #fff; }
+  .pw-wrap { position: relative; margin-top: 7px; }
+  .pw-wrap .name-input { margin-top: 0; padding-right: 44px; }
+  .pw-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: rgba(214,200,255,0.86); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .pw-toggle:hover, .pw-toggle:focus-visible { color: #fff; background: rgba(166,132,255,0.2); outline: none; }
+  .pw-toggle svg { width: 19px; height: 19px; pointer-events: none; }
   .notif-item { display: flex; gap: 10px; padding: 11px; border-radius: 13px; background: rgba(255,255,255,0.055); border: 1px solid rgba(154,128,255,0.2); margin-bottom: 8px; }
   .notif-item.unread { border-color: rgba(168,125,255,0.65); background: rgba(132,62,255,0.16); }
   .notif-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; margin-top: 5px; background: var(--gold); }
@@ -1106,6 +1111,24 @@
   }
 
 
+  const EYE_SHOW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_HIDE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.16 4.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  function pwField(id, placeholder) {
+    return `<div class="pw-wrap"><input class="name-input" id="${id}" type="password" placeholder="${placeholder}"><button type="button" class="pw-toggle" data-pw-toggle="${id}" aria-label="Show password" aria-pressed="false">${EYE_SHOW_SVG}</button></div>`;
+  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('[data-pw-toggle]');
+    if (!btn) return;
+    const input = document.getElementById(btn.dataset.pwToggle);
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    btn.innerHTML = show ? EYE_HIDE_SVG : EYE_SHOW_SVG;
+    input.focus();
+  });
+
   // ===== Online Account & All-Time Leaderboard (Google Sheets + Apps Script) =====
   const API_URL = 'https://script.google.com/macros/s/AKfycbyx-N_WQ5nLHLnY0p5vDtZPil_pLYaDMPGVDhF8gbbm7aVs6EIg4XPCNu6vpsZ5HvqX/exec';
   const AUTH_KEY = 'rt_reviewer_auth_v1';
@@ -1317,8 +1340,8 @@
         <div class="sheet-actions"><button class="btn" id="f-back">Back</button><button class="btn primary" id="f-send">Send Code</button></div>
         <div id="f-step2" style="display:none;margin-top:12px">
           <div class="field-group"><label class="field-label">6-Digit Code</label><input class="name-input code-input" id="f-code" maxlength="6" inputmode="numeric" placeholder="000000"></div>
-          <div class="field-group"><label class="field-label">New Password</label><input class="name-input" id="f-pw1" type="password" placeholder="At least 6 characters"></div>
-          <div class="field-group"><label class="field-label">Confirm New Password</label><input class="name-input" id="f-pw2" type="password" placeholder="Repeat new password"></div>
+          <div class="field-group"><label class="field-label">New Password</label>${pwField('f-pw1', 'At least 6 characters')}</div>
+          <div class="field-group"><label class="field-label">Confirm New Password</label>${pwField('f-pw2', 'Repeat new password')}</div>
           <div class="sheet-actions"><button class="btn gold" id="f-confirm">Save New Password</button></div>
         </div>`);
       const showMsg = (txt, ok=false) => { const m = document.getElementById('auth-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
@@ -1359,12 +1382,12 @@
         <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="a-display" maxlength="24" value="${escapeHtml(state.userName)}" placeholder="Shown on leaderboard"></div>
         <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="a-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
         <div class="field-group"><label class="field-label">Email (for 6-digit verification)</label><input class="name-input" id="a-email" type="email" placeholder="you@example.com"></div>
-        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="a-pw1" type="password" placeholder="At least 6 characters"></div>
-        <div class="field-group"><label class="field-label">Confirm Password</label><input class="name-input" id="a-pw2" type="password" placeholder="Repeat password"></div>
+        <div class="field-group"><label class="field-label">Password</label>${pwField('a-pw1', 'At least 6 characters')}</div>
+        <div class="field-group"><label class="field-label">Confirm Password</label>${pwField('a-pw2', 'Repeat password')}</div>
         <div class="sheet-actions"><button class="btn primary" id="a-submit">Create Account</button></div>
       ` : `
         <div class="field-group"><label class="field-label">Username or Email</label><input class="name-input" id="a-user" autocapitalize="none" placeholder="Enter username or email"></div>
-        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="a-pw1" type="password" placeholder="Enter password"></div>
+        <div class="field-group"><label class="field-label">Password</label>${pwField('a-pw1', 'Enter password')}</div>
         <div class="sheet-actions"><button class="btn primary" id="a-submit">Sign In</button></div>
         <div style="text-align:center"><button class="text-link" id="a-forgot">Forgot password?</button></div>
       `}`);
@@ -1514,8 +1537,8 @@
         <div class="sheet-actions"><button class="btn" id="gf-back">Back</button><button class="btn primary" id="gf-send">Send Code</button></div>
         <div id="gf-step2" style="display:none;margin-top:12px">
           <div class="field-group"><label class="field-label">6-Digit Code</label><input class="name-input code-input" id="gf-code" maxlength="6" inputmode="numeric" placeholder="000000"></div>
-          <div class="field-group"><label class="field-label">New Password</label><input class="name-input" id="gf-pw1" type="password" placeholder="At least 6 characters"></div>
-          <div class="field-group"><label class="field-label">Confirm New Password</label><input class="name-input" id="gf-pw2" type="password" placeholder="Repeat new password"></div>
+          <div class="field-group"><label class="field-label">New Password</label>${pwField('gf-pw1', 'At least 6 characters')}</div>
+          <div class="field-group"><label class="field-label">Confirm New Password</label>${pwField('gf-pw2', 'Repeat new password')}</div>
           <div class="sheet-actions"><button class="btn gold" id="gf-confirm">Save &amp; Sign In</button></div>
         </div>`;
       const showMsg = (txt, ok=false) => { const m = document.getElementById('g-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
@@ -1563,12 +1586,12 @@
         <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="ga-display" maxlength="24" placeholder="Shown on leaderboard"></div>
         <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="ga-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
         <div class="field-group"><label class="field-label">Email Address</label><input class="name-input" id="ga-email" type="email" placeholder="you@example.com"></div>
-        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="ga-pw1" type="password" placeholder="At least 6 characters"></div>
-        <div class="field-group"><label class="field-label">Confirm Password</label><input class="name-input" id="ga-pw2" type="password" placeholder="Repeat password"></div>
+        <div class="field-group"><label class="field-label">Password</label>${pwField('ga-pw1', 'At least 6 characters')}</div>
+        <div class="field-group"><label class="field-label">Confirm Password</label>${pwField('ga-pw2', 'Repeat password')}</div>
         <div class="sheet-actions"><button class="btn primary" id="ga-submit">Create Account</button></div>
       ` : `
         <div class="field-group"><label class="field-label">Username or Email</label><input class="name-input" id="ga-user" autocapitalize="none" placeholder="Enter username or email"></div>
-        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="ga-pw1" type="password" placeholder="Enter password"></div>
+        <div class="field-group"><label class="field-label">Password</label>${pwField('ga-pw1', 'Enter password')}</div>
         <div class="sheet-actions"><button class="btn primary" id="ga-submit">Sign In</button></div>
         <div style="text-align:center"><button class="text-link" id="ga-forgot">Forgot password?</button></div>
       `}`;
