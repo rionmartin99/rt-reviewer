@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100836">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RT Admin">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="./admin.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" href="./icons/favicon-32.png">
 <title>RT Reviewer — Admin Dashboard</title>
 <style>
@@ -142,6 +148,13 @@
   .modal p { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   .modal .row { display: flex; gap: 9px; }
   .modal .row .btn { flex: 1; }
+  .offline-bar {
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 12px; margin-bottom: 12px; border-radius: 12px;
+    background: rgba(255,190,85,0.14); border: 1px solid rgba(255,190,85,0.45);
+    color: #ffe29f; font-size: 11.5px; font-weight: 800; text-align: center;
+  }
+  .offline-bar.show { display: flex; }
 </style>
 </head>
 <body>
@@ -169,6 +182,7 @@
       </div>
     </div>
     <button class="btn primary full" id="adm-login">Sign In to Admin</button>
+    <button class="btn gold full" id="adm-install-gate" style="margin-top:9px;min-height:40px;font-size:12.5px">Install Admin App</button>
     <p style="margin:12px 0 0;font-size:11px;color:var(--muted);text-align:center;line-height:1.4">Separate console for authorized admins only.<br>Student accounts cannot sign in here.</p>
   </div>
 </div>
@@ -180,10 +194,13 @@
       <span id="updated-lbl">Auto-updates every 60s when online</span>
     </div>
     <div class="topbar-actions">
+      <button class="btn gold" id="btn-install">Install</button>
       <button class="btn" id="btn-refresh">Refresh</button>
       <button class="btn danger" id="btn-logout">Sign Out</button>
     </div>
   </header>
+
+  <div class="offline-bar" id="offline-bar" role="status" aria-live="polite"></div>
 
   <section class="kpis" id="kpis"></section>
 
@@ -226,6 +243,7 @@
 (() => {
   const API_URL = 'https://script.google.com/macros/s/AKfycbyx-N_WQ5nLHLnY0p5vDtZPil_pLYaDMPGVDhF8gbbm7aVs6EIg4XPCNu6vpsZ5HvqX/exec';
   const ADM_AUTH_KEY = 'rt_reviewer_admin_auth_v1';
+  const ADM_CACHE_KEY = 'rt_reviewer_admin_cache_v1';
   const EYE_SHOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_HIDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.16 4.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
@@ -247,10 +265,75 @@
   });
 
   let admAuth = (() => { try { return JSON.parse(localStorage.getItem(ADM_AUTH_KEY) || 'null'); } catch { return null; } })();
-  let data = null;
+  function saveSnapshot(obj) {
+    try { localStorage.setItem(ADM_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: obj })); } catch {}
+  }
+  function loadSnapshot() {
+    try { return JSON.parse(localStorage.getItem(ADM_CACHE_KEY) || 'null'); } catch { return null; }
+  }
+  const initialSnap = loadSnapshot();
+  let data = initialSnap && initialSnap.data ? initialSnap.data : null;
+  let lastSavedAt = initialSnap && initialSnap.savedAt ? initialSnap.savedAt : 0;
   let activeTab = 'users';
   let refreshTimer = null;
   let toastTimer = null;
+  const offlineBar = document.getElementById('offline-bar');
+
+  function formatSnapTime(ms) {
+    if (!ms) return '';
+    return new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function updateOfflineBar() {
+    if (!offlineBar) return;
+    if (!navigator.onLine) {
+      offlineBar.textContent = lastSavedAt
+        ? `Offline — showing saved clients & codes from ${formatSnapTime(lastSavedAt)}. Live updates resume online.`
+        : 'Offline — connect once to download your clients and codes.';
+      offlineBar.classList.add('show');
+    } else {
+      offlineBar.classList.remove('show');
+    }
+  }
+  window.addEventListener('offline', updateOfflineBar);
+
+  // Separate PWA Install & Service Worker (isolated scope: ./admin.html)
+  let deferredInstall = null;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const btnInstallTop = document.getElementById('btn-install');
+  const btnInstallGate = document.getElementById('adm-install-gate');
+  function updateInstallBtns() {
+    const show = !isStandalone;
+    if (btnInstallTop) btnInstallTop.style.display = show ? 'inline-flex' : 'none';
+    if (btnInstallGate) btnInstallGate.style.display = show ? 'inline-flex' : 'none';
+  }
+  async function triggerAdminInstall() {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      const c = await deferredInstall.userChoice.catch(() => null);
+      if (c && c.outcome === 'accepted') { deferredInstall = null; showToast('Installing RT Admin...'); }
+      updateInstallBtns();
+      return;
+    }
+    if (isIOS) {
+      confirmModal('Install RT Admin on iPhone', 'Open this admin page in Safari, tap Share (⎋), then tap Add to Home Screen → Add. It will open like its own app and keep your last saved clients & codes offline.', 'Got it', () => {});
+      return;
+    }
+    confirmModal('Install RT Admin App', 'Tap your browser menu (⋮), then tap Install app or Add to Home screen. Once installed, you can open RT Admin offline and it auto-updates clients whenever online.', 'Got it', () => {});
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; updateInstallBtns(); });
+  window.addEventListener('appinstalled', () => { deferredInstall = null; updateInstallBtns(); showToast('RT Admin installed!'); });
+  if (btnInstallTop) btnInstallTop.addEventListener('click', triggerAdminInstall);
+  if (btnInstallGate) btnInstallGate.addEventListener('click', triggerAdminInstall);
+  updateInstallBtns();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./admin-sw.js', { scope: './admin.html' }).then(() => {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      }).catch(() => {});
+    });
+  }
 
   function saveAuth(a) {
     admAuth = a;
@@ -317,6 +400,8 @@
   function showDash() {
     gate.style.display = 'none';
     dash.classList.add('open');
+    updateOfflineBar();
+    if (data) render();
     loadOverview(false);
     startAuto();
   }
@@ -330,9 +415,11 @@
 
   async function loadOverview(toastOnOk) {
     if (!admAuth || !admAuth.token) return showGate();
+    updateOfflineBar();
     if (!navigator.onLine) {
-      updatedLbl.textContent = 'Offline — will update when connected';
-      if (toastOnOk) showToast('You are offline.');
+      updatedLbl.textContent = lastSavedAt ? `Offline · saved ${formatSnapTime(lastSavedAt)}` : 'Offline — connect to load clients';
+      if (data) render();
+      if (toastOnOk) showToast(data ? 'Offline — showing last saved snapshot.' : 'You are offline.');
       return;
     }
     updatedLbl.textContent = 'Updating...';
@@ -345,12 +432,16 @@
         return;
       }
       data = resp;
+      lastSavedAt = Date.now();
+      saveSnapshot(resp);
+      updateOfflineBar();
       const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      updatedLbl.textContent = `Updated ${t} · auto every 60s when online`;
+      updatedLbl.textContent = `Live · updated ${t} · auto every 60s`;
       render();
-      if (toastOnOk) showToast('Dashboard refreshed!');
+      if (toastOnOk) showToast('Clients & codes updated!');
     } catch (e) {
-      updatedLbl.textContent = 'Offline — could not reach server';
+      updatedLbl.textContent = lastSavedAt ? `Offline · saved ${formatSnapTime(lastSavedAt)}` : 'Offline — could not reach server';
+      if (data) render();
       if (toastOnOk) showToast('Could not reach server.');
     }
   }
@@ -405,23 +496,26 @@
       </div>`).join('');
 
     grid.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
+      if (!navigator.onLine) return showToast('Connect to the internet to reset a device.');
       const uid = b.dataset.reset, nm = b.dataset.name;
       confirmModal(`Reset device for ${nm}?`, 'They will be signed out and allowed to bind their next phone/browser on next sign in. Their old code stays used.', 'Reset Device', async () => {
         const resp = await api({ action:'adminResetDevice', token: admAuth.token, userId: uid });
-        if (resp.ok) { data = resp; render(); showToast(`Device reset for ${nm}`); }
+        if (resp.ok) { data = resp; lastSavedAt = Date.now(); saveSnapshot(resp); render(); showToast(`Device reset for ${nm}`); }
         else showToast(resp.error || 'Failed');
       });
     }));
     grid.querySelectorAll('[data-unlock]').forEach(b => b.addEventListener('click', async () => {
+      if (!navigator.onLine) return showToast('Connect to the internet to update access.');
       const uid = b.dataset.unlock, next = b.dataset.next === '1', nm = b.dataset.name;
       const resp = await api({ action:'adminSetUnlocked', token: admAuth.token, userId: uid, unlocked: next });
-      if (resp.ok) { data = resp; render(); showToast(next ? `Unlocked all 30 for ${nm}` : `Set ${nm} to Free Tier`); }
+      if (resp.ok) { data = resp; lastSavedAt = Date.now(); saveSnapshot(resp); render(); showToast(next ? `Unlocked all 30 for ${nm}` : `Set ${nm} to Free Tier`); }
       else showToast(resp.error || 'Failed');
     }));
     grid.querySelectorAll('[data-susp]').forEach(b => b.addEventListener('click', async () => {
+      if (!navigator.onLine) return showToast('Connect to the internet to pause/restore.');
       const uid = b.dataset.susp, next = b.dataset.next === '1', nm = b.dataset.name;
       const resp = await api({ action:'adminSetSuspended', token: admAuth.token, userId: uid, suspended: next });
-      if (resp.ok) { data = resp; render(); showToast(next ? `Paused ${nm}` : `Restored ${nm}`); }
+      if (resp.ok) { data = resp; lastSavedAt = Date.now(); saveSnapshot(resp); render(); showToast(next ? `Paused ${nm}` : `Restored ${nm}`); }
       else showToast(resp.error || 'Failed');
     }));
   }
@@ -448,10 +542,11 @@
 
     document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, `Copied ${b.dataset.copy}`)));
     document.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', async () => {
+      if (!navigator.onLine) return showToast('Connect to the internet to replace a code.');
       const code = b.dataset.rep;
       b.disabled = true; b.textContent = '...';
       const resp = await api({ action:'adminRevokeCode', token: admAuth.token, code });
-      if (resp.ok) { data = resp; render(); showToast(`Replaced ${code} with a new code!`); }
+      if (resp.ok) { data = resp; lastSavedAt = Date.now(); saveSnapshot(resp); render(); showToast(`Replaced ${code} with a new code!`); }
       else { showToast(resp.error || 'Failed'); b.disabled = false; b.textContent = 'Replace'; }
     }));
   }
@@ -479,6 +574,8 @@
   document.getElementById('btn-logout').addEventListener('click', () => {
     const tok = admAuth && admAuth.token;
     saveAuth(null);
+    data = null; lastSavedAt = 0;
+    try { localStorage.removeItem(ADM_CACHE_KEY); } catch {}
     if (tok) api({ action:'logout', token: tok }).catch(() => {});
     showGate();
   });
@@ -501,7 +598,10 @@
     document.getElementById('panel-codes').style.display = '';
     document.getElementById('panel-users').style.display = 'none';
   });
-  window.addEventListener('online', () => { if (admAuth && admAuth.token && dash.classList.contains('open')) loadOverview(false); });
+  window.addEventListener('online', () => {
+    updateOfflineBar();
+    if (admAuth && admAuth.token && dash.classList.contains('open')) loadOverview(false);
+  });
 
   if (admAuth && admAuth.token) showDash();
   else showGate();
