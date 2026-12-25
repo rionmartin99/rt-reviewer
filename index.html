@@ -527,6 +527,15 @@
   .insights-lock-overlay strong { font-size: 15px; font-weight: 900; color: #fff; }
   .insights-lock-overlay p { margin: 6px 0 13px; max-width: 270px; font-size: 12px; color: #ddd7ff; line-height: 1.42; }
 
+  /* Subtle Offline Mode Indicator */
+  .offline-bar {
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    margin: 0 0 10px; padding: 7px 12px; border-radius: 12px;
+    background: rgba(255, 190, 85, 0.14); border: 1px solid rgba(255, 190, 85, 0.45);
+    color: #ffe29f; font-size: 11px; font-weight: 800; text-align: center;
+  }
+  .offline-bar.show { display: flex; }
+
 </style>
 </head>
 <body>
@@ -560,6 +569,7 @@
   </header>
 
   <main class="main-content">
+    <div class="offline-bar" id="offline-bar" role="status" aria-live="polite">📡 Offline Mode — all unlocked questions &amp; progress work and save on this phone</div>
     <section class="tab-panel active" id="tab-home" role="tabpanel">
       <div class="hero-row">
         <div class="coach-wrap" aria-hidden="true"><div class="coach-ring"></div><img class="coach-avatar" id="hero-coach-img" alt="RT Coach"></div>
@@ -1314,8 +1324,29 @@
   if (installBtn) installBtn.addEventListener('click', triggerInstallFlow);
   if (installTopBtn) installTopBtn.addEventListener('click', triggerInstallFlow);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        // Request persistent storage so the phone does not evict offline questions/progress
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+        return navigator.serviceWorker.ready;
+      }).then(() => {
+        if (pwaNote && !isStandalone) {
+          pwaNote.textContent = '✓ Offline files saved on this phone — tap Install to add to Home Screen.';
+        }
+      }).catch(() => {});
+    });
   }
+
+  // Offline Mode indicator
+  const offlineBar = document.getElementById('offline-bar');
+  function updateOfflineBanner() {
+    if (offlineBar) offlineBar.classList.toggle('show', !navigator.onLine);
+  }
+  window.addEventListener('online', updateOfflineBanner);
+  window.addEventListener('offline', updateOfflineBanner);
+  updateOfflineBanner();
 
 
   const EYE_SHOW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1463,7 +1494,31 @@
     if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
   }
 
-  window.addEventListener('online', () => { if (auth && auth.token) sendHeartbeat(); });
+  const DIRTY_SYNC_KEY = 'rt_reviewer_dirty_sync_v1';
+  const LB_CACHE_KEY = 'rt_reviewer_lb_cache_v1';
+  function setDirtySync(flag) {
+    try { if (flag) localStorage.setItem(DIRTY_SYNC_KEY, '1'); else localStorage.removeItem(DIRTY_SYNC_KEY); } catch {}
+  }
+  function isDirtySync() {
+    try { return localStorage.getItem(DIRTY_SYNC_KEY) === '1'; } catch { return false; }
+  }
+  function saveLbCache(obj) {
+    try { localStorage.setItem(LB_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: obj })); } catch {}
+  }
+  function loadLbCache() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LB_CACHE_KEY) || 'null');
+      return parsed && parsed.data ? parsed.data : null;
+    } catch { return null; }
+  }
+
+  window.addEventListener('online', () => {
+    if (auth && auth.token) {
+      sendHeartbeat();
+      if (isDirtySync()) syncProgress(true);
+      fetchLiveLeaderboard(false);
+    }
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && auth && auth.token && navigator.onLine) sendHeartbeat();
   });
@@ -1474,7 +1529,7 @@
   let auth = (() => {
     try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch { return null; }
   })();
-  let liveLbData = null;
+  let liveLbData = loadLbCache();
   let lbLoading = false;
   let lastSyncText = '';
 
@@ -1541,6 +1596,11 @@
 
   async function syncProgress(silent = true, force = false) {
     if (!auth || !auth.token) return;
+    if (!navigator.onLine) {
+      setDirtySync(true);
+      if (!silent) showToast('Offline — saved on this phone, will sync when online.');
+      return;
+    }
     const t = getTotals();
     try {
       const resp = await apiCall({
@@ -1564,18 +1624,26 @@
         return;
       }
       if (resp.ok) {
+        setDirtySync(false);
         lastSyncText = 'Synced just now';
         if (!silent) showToast('Progress saved online!');
-      } else if (!silent) {
-        showToast(resp.error || 'Could not sync right now.');
+      } else {
+        setDirtySync(true);
+        if (!silent) showToast(resp.error || 'Could not sync right now.');
       }
     } catch (err) {
-      if (!silent) showToast('Offline — saved on your phone.');
+      setDirtySync(true);
+      if (!silent) showToast('Offline — saved on this phone.');
     }
   }
 
   async function fetchLiveLeaderboard(showMsg = false) {
     if (lbLoading) return;
+    if (!navigator.onLine) {
+      if (showMsg) showToast(liveLbData ? 'Offline — showing last saved rankings.' : 'Offline — connect once to load rankings.');
+      renderLiveLeaderboard();
+      return;
+    }
     lbLoading = true;
     const listEl = document.getElementById('lb-list');
     if (listEl && !liveLbData) {
@@ -1585,12 +1653,13 @@
       const resp = await apiCall({ action: 'leaderboard', token: auth ? auth.token : '' });
       if (resp.ok && Array.isArray(resp.leaderboard)) {
         liveLbData = resp;
+        saveLbCache(resp);
         if (showMsg) showToast('Rankings updated!');
       } else if (showMsg) {
         showToast(resp.error || 'Rankings unavailable right now.');
       }
     } catch {
-      if (showMsg) showToast('Offline — connect to view rankings.');
+      if (showMsg) showToast(liveLbData ? 'Offline — showing last saved rankings.' : 'Offline — connect to view rankings.');
     } finally {
       lbLoading = false;
       renderLiveLeaderboard();
@@ -1603,7 +1672,7 @@
     if (!pod || !list) return;
 
     const statusLine = auth && auth.user
-      ? `<div class="acct-card"><div><strong>${escapeHtml(auth.user.displayName)}</strong><span>@${escapeHtml(auth.user.username)} · Verified ✓${liveLbData && liveLbData.myRank ? ' · Rank #' + liveLbData.myRank : ''}</span></div><button class="btn" id="lb-refresh-btn" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Refresh</button></div>`
+      ? `<div class="acct-card"><div><strong>${escapeHtml(auth.user.displayName)}</strong><span>@${escapeHtml(auth.user.username)} · Verified ✓${liveLbData && liveLbData.myRank ? ' · Rank #' + liveLbData.myRank : ''}${!navigator.onLine ? ' · Saved offline' : ''}</span></div><button class="btn" id="lb-refresh-btn" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Refresh</button></div>`
       : `<div class="acct-card"><div><strong>Sign in to join rankings</strong><span>Save your points across phones</span></div><button class="btn primary" id="lb-signin-btn" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Sign In</button></div>`;
 
     if (!liveLbData || !liveLbData.leaderboard) {
@@ -2372,6 +2441,7 @@
         saveAuth({ token: auth.token, user: resp.user });
         applyCloudUser(resp.user);
         renderAll();
+        if (isDirtySync()) syncProgress(true);
         sendHeartbeat();
       }
     } catch {}

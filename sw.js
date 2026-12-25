@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rt-reviewer-pwa-v11';
+const CACHE_NAME = 'rt-reviewer-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,9 +13,14 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async cache => {
+      // Force fresh network fetch on SW install so updates never cache stale HTTP responses
+      await Promise.all(
+        CORE_ASSETS.map(url =>
+          cache.add(new Request(url, { cache: 'reload' }))
+        )
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -27,10 +32,43 @@ self.addEventListener('activate', event => {
   );
 });
 
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  if (req.url.includes('admin.html')) return; // Always load admin console live from network
+
+  const url = new URL(req.url);
+  // Never intercept cross-origin API calls (e.g., Google Apps Script)
+  if (url.origin !== self.location.origin) return;
+  // Always load the separate Admin Console live from network
+  if (url.pathname.endsWith('/admin.html') || url.pathname === '/admin.html') return;
+
+  // Navigation requests (opening app from Home Screen offline or online)
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      caches.match('./index.html', { ignoreSearch: true })
+        .then(cached => cached || caches.match('./', { ignoreSearch: true }))
+        .then(cached => {
+          if (cached) return cached;
+          return fetch(req).then(res => {
+            if (res && res.status === 200) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then(c => c.put('./index.html', clone)).catch(() => {});
+            }
+            return res;
+          });
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // Cache-first for all same-origin app assets (JS question bank, icons, manifest)
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
