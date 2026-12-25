@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rt-reviewer-pwa-v8';
+const CACHE_NAME = 'rt-reviewer-pwa-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (req.url.includes('admin.html')) return; // Always load admin console live from network
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;

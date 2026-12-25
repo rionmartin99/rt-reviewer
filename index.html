@@ -421,76 +421,38 @@
   .auth-gate-hero strong { display: block; font-size: 14px; font-weight: 900; color: #fff; line-height: 1.2; }
   .auth-gate-hero span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.32; margin-top: 2px; }
 
-  /* Admin button & Full-Screen Admin Dashboard */
-  .admin-pill-btn {
+  /* Header Install App button + Free / Locked Subject Badges */
+  .install-pill-btn {
     height: 34px; padding: 0 11px; border-radius: 999px;
-    border: 1.4px solid rgba(255, 211, 67, 0.72);
-    background: linear-gradient(135deg, rgba(255, 211, 67, 0.22), rgba(145, 76, 255, 0.34));
-    color: #ffe88f; font-size: 11px; font-weight: 900; letter-spacing: 0.04em;
+    border: 1.4px solid rgba(255, 211, 67, 0.78);
+    background: linear-gradient(135deg, rgba(255, 211, 67, 0.24), rgba(145, 76, 255, 0.34));
+    color: #ffe88f; font-size: 11px; font-weight: 900; letter-spacing: 0.02em;
     display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
     box-shadow: 0 0 14px rgba(255, 211, 67, 0.22);
     white-space: nowrap;
   }
-  .admin-pill-btn svg { width: 14px; height: 14px; }
+  .install-pill-btn svg { width: 14px; height: 14px; }
   .code-entry { text-transform: uppercase; letter-spacing: 0.12em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .field-hint { display: block; margin-top: 4px; font-size: 10.5px; color: var(--muted); }
-  .admin-screen {
-    position: fixed; inset: 0; z-index: 105; display: none; flex-direction: column;
-    background:
-      radial-gradient(ellipse at 18% 4%, rgba(128, 48, 255, 0.36) 0%, transparent 45%),
-      linear-gradient(180deg, #120842 0%, #090526 60%, #06031a 100%);
+  .unlock-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 13px; margin: 10px 0 12px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,211,67,0.16), rgba(145,76,255,0.24));
+    border: 1.4px solid rgba(255,211,67,0.52);
   }
-  .admin-screen.open { display: flex; }
-  .admin-head {
-    display: flex; align-items: center; gap: 10px;
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 10px;
-    border-bottom: 1px solid rgba(178, 138, 255, 0.26);
-    background: rgba(14, 9, 48, 0.92); backdrop-filter: blur(10px);
+  .unlock-banner strong { display: block; font-size: 13px; color: #ffe88f; }
+  .unlock-banner span { display: block; font-size: 11px; color: #e2dcff; margin-top: 2px; line-height: 1.3; }
+  .unlock-banner .btn { flex: 0 0 auto; min-height: 36px; padding: 0 12px; font-size: 11.5px; }
+  .subject-card.locked { opacity: 0.72; filter: saturate(0.75); }
+  .subject-card.locked .card-chevron { opacity: 0.45; }
+  .free-pill, .lock-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+    letter-spacing: 0.04em; text-transform: uppercase; flex-shrink: 0;
   }
-  .admin-head-title { flex: 1; min-width: 0; }
-  .admin-head-title strong { display: block; font-size: 15.5px; font-weight: 900; color: #fff; }
-  .admin-head-title span { display: block; font-size: 10.5px; color: var(--muted); }
-  .admin-scroll { flex: 1; overflow-y: auto; padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 22px); }
-  .admin-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .admin-kpi { padding: 10px 8px; border-radius: 14px; background: rgba(255,255,255,0.055); border: 1px solid rgba(178,138,255,0.24); text-align: center; }
-  .admin-kpi strong { display: block; font-size: 17px; font-weight: 900; color: #fff; }
-  .admin-kpi.green strong { color: #55f699; }
-  .admin-kpi.gold strong { color: #ffd343; }
-  .admin-kpi.amber strong { color: #ffbe55; }
-  .admin-kpi span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 1px; }
-  .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .admin-tab { min-height: 40px; border-radius: 12px; border: 1.4px solid rgba(178,138,255,0.34); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12.5px; font-weight: 800; cursor: pointer; }
-  .admin-tab.active { background: linear-gradient(135deg, rgba(145,76,255,0.52), rgba(74,108,255,0.44)); border-color: rgba(210,178,255,0.85); color: #fff; }
-  .admin-search { width: 100%; margin-bottom: 10px; padding: 9px 12px; border-radius: 12px; border: 1.4px solid rgba(166,132,255,0.38); background: rgba(11,7,45,0.85); color: #fff; font-size: 12.5px; font-weight: 600; }
-  .admin-user-card { padding: 11px 12px; border-radius: 15px; background: rgba(255,255,255,0.05); border: 1px solid rgba(178,138,255,0.26); margin-bottom: 9px; }
-  .admin-user-top { display: flex; align-items: center; gap: 8px; }
-  .presence-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
-  .presence-dot.online { background: #2ce88c; box-shadow: 0 0 8px rgba(44,232,140,0.8); }
-  .presence-dot.idle { background: #ffbe55; box-shadow: 0 0 6px rgba(255,190,85,0.65); }
-  .presence-dot.offline { background: #7f7a9e; }
-  .presence-dot.suspended { background: #ff5d7a; }
-  .admin-user-name { flex: 1; min-width: 0; }
-  .admin-user-name strong { display: block; font-size: 13.5px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .admin-user-name span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .admin-badge { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(255,255,255,0.09); color: #ddd6ff; }
-  .admin-badge.online { background: rgba(44,232,140,0.18); color: #6effb3; }
-  .admin-badge.idle { background: rgba(255,190,85,0.18); color: #ffd480; }
-  .admin-badge.suspended { background: rgba(255,93,122,0.2); color: #ff9cb0; }
-  .admin-badge.admin { background: rgba(255,211,67,0.22); color: #ffe88f; }
-  .admin-meta { margin-top: 7px; font-size: 11.2px; color: #d5cefb; line-height: 1.5; }
-  .admin-meta b { color: #fff; }
-  .admin-actions { display: flex; gap: 7px; margin-top: 9px; }
-  .admin-actions .btn { min-height: 32px; font-size: 11.5px; padding: 0 10px; border-radius: 10px; }
-  .code-pool-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-  .code-pool-bar strong { font-size: 13px; color: #fff; }
-  .code-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(178,138,255,0.24); margin-bottom: 7px; }
-  .code-val { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; font-weight: 900; letter-spacing: 0.08em; color: #ffe88f; }
-  .code-val.used { color: #9c95bd; text-decoration: line-through; }
-  .code-val.pending { color: #ffd480; }
-  .code-sub { font-size: 10.5px; color: var(--muted); font-family: inherit; letter-spacing: 0; font-weight: 600; display: block; margin-top: 2px; }
-  .code-mini-btn { min-height: 30px; padding: 0 9px; border-radius: 9px; border: 1px solid rgba(178,138,255,0.4); background: rgba(145,76,255,0.2); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-  .code-mini-btn.warn { border-color: rgba(255,107,130,0.45); background: rgba(255,93,122,0.16); color: #ffb3c0; }
-  .admin-sec-label { margin: 14px 0 7px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .free-pill { background: rgba(46,232,145,0.18); border: 1px solid rgba(46,232,145,0.55); color: #8dffca; }
+  .lock-pill { background: rgba(255,211,67,0.18); border: 1px solid rgba(255,211,67,0.58); color: #ffe88f; }
+  .lock-pill svg { width: 10px; height: 10px; }
 
 </style>
 </head>
@@ -510,9 +472,9 @@
       <div class="brand-text"><span class="brand-title">Radiologic<br>Technologist</span><span class="brand-sub">Reviewer</span></div>
     </button>
     <div class="header-actions">
-      <button class="admin-pill-btn" id="btn-admin" style="display:none" aria-label="Admin Dashboard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
-        Admin
+      <button class="install-pill-btn" id="btn-install-top" aria-label="Install App">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        Install
       </button>
       <button class="icon-btn" id="btn-notify" aria-label="Notifications">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -572,6 +534,7 @@
         <button class="mode-chip" data-mode="100"><strong>Full 100</strong><span>Full round</span></button>
       </div>
 
+      <div id="home-unlock-banner"></div>
       <div class="filter-strip" id="home-filters"></div>
       <div id="home-categories"></div>
 
@@ -601,6 +564,7 @@
         <button class="mode-chip" data-mode="50"><strong>Half 50</strong><span>Medium</span></button>
         <button class="mode-chip" data-mode="100"><strong>Full 100</strong><span>Full round</span></button>
       </div>
+      <div id="practice-unlock-banner"></div>
       <div class="filter-strip" id="practice-filters"></div>
       <div id="practice-categories"></div>
     </section>
@@ -647,7 +611,7 @@
         <button class="btn primary" id="about-go-practice">Start Practicing</button>
         <button class="btn" id="about-open-settings">Settings</button>
       </div>
-      <div class="sheet-actions" style="margin-top:8px"><button class="btn gold" id="about-install-pwa" style="display:none">📲 Install on Phone</button></div>
+      <div class="sheet-actions" style="margin-top:8px"><button class="btn gold" id="about-install-pwa">📲 Install App for Offline Use</button></div>
       <p id="pwa-status-note" style="margin:10px 2px 0;font-size:11px;color:var(--muted);text-align:center"></p>
     </section>
   </main>
@@ -669,18 +633,7 @@
   <div class="auth-gate-card" id="auth-gate-card"></div>
 </div>
 
-<!-- Admin Dashboard Full-Screen Overlay -->
-<div class="admin-screen" id="admin-screen" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Admin Dashboard">
-  <div class="admin-head">
-    <button class="close-btn" id="admin-close" aria-label="Close Admin Dashboard">×</button>
-    <div class="admin-head-title">
-      <strong>Admin Dashboard</strong>
-      <span id="admin-updated">Auto-updates every 60s when online</span>
-    </div>
-    <button class="code-mini-btn" id="admin-refresh">Refresh</button>
-  </div>
-  <div class="admin-scroll" id="admin-scroll"></div>
-</div>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -868,19 +821,52 @@
     return `<div class="subject-thumb"><img src="${THUMB_MAP[cid]}" alt="${escapeHtml(CATALOG[cid].title)}"></div>`;
   }
 
+  // 1 free subject per category (10 free subjects total); remaining 20 unlock with admin code
+  const FREE_SUBJECT_IDS = new Set([
+    'anatomy', 'biostat', 'introrad', 'imaging', 'radanat',
+    'pathology', 'radiobio', 'admin', 'ct', 'nucmed'
+  ]);
+  function isUnlocked() {
+    return Boolean(auth && auth.user && (auth.user.unlocked === true || auth.user.role === 'admin'));
+  }
+  function isSubjectLocked(id) {
+    return !isUnlocked() && !FREE_SUBJECT_IDS.has(id);
+  }
+  function renderUnlockBanner(elId) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (isUnlocked()) { el.innerHTML = ''; return; }
+    el.innerHTML = `
+      <div class="unlock-banner">
+        <div>
+          <strong>10 Free Subjects Unlocked</strong>
+          <span>Enter your code from the admin to unlock all 30 subjects on this device.</span>
+        </div>
+        <button class="btn gold" data-open-unlock="1">Enter Code</button>
+      </div>`;
+    const btn = el.querySelector('[data-open-unlock]');
+    if (btn) btn.addEventListener('click', () => openUnlockSheet());
+  }
+
   function cardHTML(cid) {
     const c = CATALOG[cid], d = state.decks[cid];
     const col = THEME_COLOR[c.cat] || '#55f699';
     const pct = Math.round((d.cursor / d.activeQueue.length) * 100);
     const doneOnce = d.completedSessions > 0;
     const acc = d.totalAnswered > 0 ? `${Math.round((d.totalCorrect / d.totalAnswered) * 100)}%` : 'New';
+    const locked = isSubjectLocked(cid);
+    const pill = isUnlocked()
+      ? `<span class="check-badge ${doneOnce ? '' : 'hidden'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>`
+      : (locked
+          ? `<span class="lock-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Code</span>`
+          : `<span class="free-pill">Free</span>`);
     return `
-      <button class="subject-card" style="--accent:${col};--border-glow:${col}99;--thumb-border:${col}" data-open-id="${cid}">
+      <button class="subject-card ${locked ? 'locked' : ''}" style="--accent:${col};--border-glow:${col}99;--thumb-border:${col}" data-open-id="${cid}">
         ${renderThumb(cid)}
         <div class="subject-body">
           <div class="subject-title-row">
             <span class="subject-title">${escapeHtml(c.title)}</span>
-            <span class="check-badge ${doneOnce ? '' : 'hidden'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+            ${pill}
           </div>
           <div class="bar-row"><div class="p-track"><div class="p-fill" style="width:${pct}%"></div></div><span class="p-pct">${pct}%</span></div>
           <div class="subject-meta">
@@ -934,6 +920,8 @@
     document.getElementById('home-rank-lbl').textContent = t.accuracy === null ? '30 subjects · 6,000 questions' : `Right answers · ${state.points} pts`;
     document.getElementById('home-streak').textContent = state.streak;
 
+    renderUnlockBanner('home-unlock-banner');
+    renderUnlockBanner('practice-unlock-banner');
     renderFilterStrip('home-filters');
     renderFilterStrip('practice-filters');
     const html = renderCategoriesHTML();
@@ -986,8 +974,9 @@
   document.getElementById('about-open-settings').addEventListener('click', openSettingsSheet);
   document.getElementById('btn-continue').addEventListener('click', () => {
     SFX.start();
-    const inProg = ALL_IDS.find(cid => state.decks[cid].cursor > 0 && state.decks[cid].cursor < 100);
-    launchFullScreenQuiz(inProg || state.lastSubjectId || 'anatomy', state.sliceSize);
+    const inProg = ALL_IDS.find(cid => !isSubjectLocked(cid) && state.decks[cid].cursor > 0 && state.decks[cid].cursor < 100);
+    const fallback = isSubjectLocked(state.lastSubjectId) ? 'anatomy' : (state.lastSubjectId || 'anatomy');
+    launchFullScreenQuiz(inProg || fallback, state.sliceSize);
   });
 
   // Bottom Sheet
@@ -1007,6 +996,7 @@
 
   function openSubjectSheet(id) {
     const c = CATALOG[id], d = state.decks[id]; if (!c || !d) return;
+    if (isSubjectLocked(id)) { openUnlockSheet(c.title); return; }
     const remActive = d.activeQueue.length - d.cursor;
     const thumb = `<div class="sheet-thumb"><img src="${THUMB_MAP[id]}" alt=""></div>`;
     const isFull = state.sliceSize === 100;
@@ -1037,6 +1027,7 @@
   function launchFullScreenQuiz(courseId, sliceLimit = 10) {
     const course = CATALOG[courseId], deck = state.decks[courseId];
     if (!course || !deck) return;
+    if (isSubjectLocked(courseId)) { openUnlockSheet(course.title); return; }
     if (typeof setActivity === 'function') setActivity(`Studying: ${course.title}`, true);
 
     const sourceQuestions = QUESTION_BANK[courseId];
@@ -1167,19 +1158,22 @@
       <div class="setting-row"><div><strong>Sound Feedback</strong><span>Fun sounds for taps, right and wrong answers</span></div><button class="toggle ${state.sound?'on':''}" id="toggle-sound"></button></div>
       <div class="setting-row"><div><strong>Study Reminders</strong><span>Keep daily streak nudges enabled</span></div><button class="toggle ${state.reminders?'on':''}" id="toggle-reminders"></button></div>
       <div class="setting-row"><div><strong>Reset All Progress</strong><span>Reset all scores and mix questions again</span></div><button class="btn danger" id="btn-reset-confirm" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Reset</button></div>
+      <div class="setting-row"><div><strong>Full Access</strong><span id="settings-plan-note">Free Tier: 10 subjects</span></div><button class="btn gold" id="btn-settings-unlock" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Enter Code</button></div>
+      <div class="setting-row"><div><strong>Install App</strong><span>Add to Home Screen for offline study</span></div><button class="btn" id="btn-settings-install" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Install</button></div>
       <div class="setting-row"><div><strong>Account</strong><span id="settings-acct-note">Signed in</span></div><button class="btn danger" id="btn-signout" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Sign Out</button></div>
       <div class="sheet-actions"><button class="btn primary" id="save-settings">Save Changes</button></div>`);
     const acctNote = document.getElementById('settings-acct-note');
-    if (acctNote && auth && auth.user) acctNote.textContent = `@${auth.user.username}${auth.user.role === 'admin' ? ' · Admin' : ''}`;
+    if (acctNote && auth && auth.user) acctNote.textContent = `@${auth.user.username} · ${isUnlocked() ? 'Full Access (30 subjects)' : 'Free Tier (10 subjects)'}`;
+    const planNote = document.getElementById('settings-plan-note'), planBtn = document.getElementById('btn-settings-unlock');
+    if (planNote && planBtn) { if (isUnlocked()) { planNote.textContent = '✓ All 30 subjects unlocked'; planBtn.style.display = 'none'; } else { planBtn.addEventListener('click', () => { closeSheet(); openUnlockSheet(); }); } }
+    const sInstBtn = document.getElementById('btn-settings-install');
+    if (sInstBtn) { if (isStandalone) { sInstBtn.textContent = 'Installed'; sInstBtn.disabled = true; } else sInstBtn.addEventListener('click', () => { closeSheet(); triggerInstallFlow(); }); }
     const signOutBtn = document.getElementById('btn-signout');
     if (signOutBtn) signOutBtn.addEventListener('click', async () => {
       const tok = auth && auth.token;
       stopHeartbeat();
-      stopAdminAutoRefresh();
       saveAuth(null);
-      updateAdminButton();
       closeSheet();
-      closeAdminScreen();
       updateAuthGate();
       if (tok) apiCall({ action:'logout', token: tok }).catch(() => {});
       showToast('Signed out.');
@@ -1199,20 +1193,49 @@
   let deferredInstallPrompt = null;
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  const installBtn = document.getElementById('about-install-pwa'), pwaNote = document.getElementById('pwa-status-note');
+  const installBtn = document.getElementById('about-install-pwa'), installTopBtn = document.getElementById('btn-install-top'), pwaNote = document.getElementById('pwa-status-note');
   function updatePwaInstallUI() {
-    if (isStandalone) { installBtn.style.display='none'; pwaNote.textContent='✓ Installed on your phone — works without internet.'; return; }
-    if (deferredInstallPrompt) { installBtn.style.display='inline-flex'; installBtn.textContent='📲 Install on Phone'; pwaNote.textContent='Installs directly to your Home Screen for full offline use.'; }
-    else if (isIOS) { installBtn.style.display='inline-flex'; installBtn.textContent='📲 How to Install on iPhone'; pwaNote.textContent='Tap Safari Share (⎋) → Add to Home Screen.'; }
-    else { installBtn.style.display='none'; pwaNote.textContent='Open in Chrome or Safari to add to your home screen.'; }
+    if (isStandalone) {
+      if (installBtn) installBtn.style.display = 'none';
+      if (installTopBtn) installTopBtn.style.display = 'none';
+      if (pwaNote) pwaNote.textContent = '✓ Installed on your phone — works without internet.';
+      return;
+    }
+    if (installBtn) installBtn.style.display = 'inline-flex';
+    if (installTopBtn) installTopBtn.style.display = 'inline-flex';
+    if (deferredInstallPrompt) {
+      if (installBtn) installBtn.textContent = '📲 Install App Now (Automatic)';
+      if (pwaNote) pwaNote.textContent = 'Tap Install to add this app right to your Home Screen for offline study.';
+    } else if (isIOS) {
+      if (installBtn) installBtn.textContent = '📲 Install on iPhone / iPad';
+      if (pwaNote) pwaNote.textContent = 'Tap Share (⎋) in Safari → Add to Home Screen.';
+    } else {
+      if (installBtn) installBtn.textContent = '📲 Install App for Offline Use';
+      if (pwaNote) pwaNote.textContent = 'Tap Install to add this app to your Home Screen for offline study.';
+    }
+  }
+  async function triggerInstallFlow() {
+    SFX.tap();
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const c = await deferredInstallPrompt.userChoice.catch(() => null);
+      if (c && c.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        showToast('Installing RT Reviewer...');
+      }
+      updatePwaInstallUI();
+      return;
+    }
+    if (isIOS) {
+      openSheet(`<div style="text-align:center;padding:6px 4px"><img src="./icons/apple-touch-icon.png" style="width:74px;height:74px;border-radius:18px"><h2 class="sheet-title" style="margin-top:10px">Install on iPhone / iPad</h2><p class="sheet-copy" style="text-align:left;margin-top:8px">1. Open this page in <strong>Safari</strong>.<br>2. Tap <strong>Share (⎋)</strong> at the bottom.<br>3. Tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br><br>Then open it straight from your Home Screen, even offline!</p><div class="sheet-actions"><button class="btn primary" data-close>Got it!</button></div></div>`);
+      return;
+    }
+    openSheet(`<div style="text-align:center;padding:6px 4px"><img src="./icons/apple-touch-icon.png" style="width:74px;height:74px;border-radius:18px"><h2 class="sheet-title" style="margin-top:10px">Install App on Your Phone</h2><p class="sheet-copy" style="text-align:left;margin-top:8px">1. Tap your browser menu (<strong>⋮</strong> top-right in Chrome/Edge).<br>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>3. Tap <strong>Install</strong>.<br><br>Once installed, all 6,000 questions work offline!</p><div class="sheet-actions"><button class="btn primary" data-close>Got it!</button></div></div>`);
   }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; updatePwaInstallUI(); });
   window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; updatePwaInstallUI(); SFX.complete(100, false); showToast('RT Reviewer installed!'); });
-  installBtn.addEventListener('click', async () => {
-    SFX.tap();
-    if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); const c = await deferredInstallPrompt.userChoice.catch(()=>null); if (c && c.outcome==='accepted') deferredInstallPrompt=null; updatePwaInstallUI(); }
-    else if (isIOS) { openSheet(`<div style="text-align:center;padding:6px 4px"><img src="./icons/apple-touch-icon.png" style="width:74px;height:74px;border-radius:18px"><h2 class="sheet-title" style="margin-top:10px">Install on iPhone / iPad</h2><p class="sheet-copy" style="text-align:left;margin-top:8px">1. Open this link in <strong>Safari</strong>.<br>2. Tap <strong>Share (⎋)</strong> at the bottom.<br>3. Tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br>Then open it anytime, even without internet!</p><div class="sheet-actions"><button class="btn primary" data-close>Got it!</button></div></div>`); }
-  });
+  if (installBtn) installBtn.addEventListener('click', triggerInstallFlow);
+  if (installTopBtn) installTopBtn.addEventListener('click', triggerInstallFlow);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
@@ -1347,7 +1370,7 @@
     try {
       const resp = await apiCall({ action: 'heartbeat', token: auth.token, status: currentActivity });
       if (resp && resp.authExpired) {
-        stopHeartbeat(); stopAdminAutoRefresh(); saveAuth(null); updateAdminButton(); updateAuthGate();
+        stopHeartbeat(); saveAuth(null); updateAuthGate();
         showToast(resp.error || 'Please sign in again.');
       }
     } catch {}
@@ -1388,7 +1411,7 @@
 
   async function apiCall(payload) {
     const body = Object.assign({}, payload);
-    const needsDev = ['register', 'verify', 'login', 'resetPassword', 'me', 'heartbeat', 'sync'].includes(body.action);
+    const needsDev = ['register', 'verify', 'login', 'resetPassword', 'me', 'heartbeat', 'sync', 'unlockWithCode'].includes(body.action);
     if (needsDev) {
       if (!body.deviceToken) body.deviceToken = getDeviceTokenSync();
       if (!body.deviceLabel) body.deviceLabel = getDeviceLabel();
@@ -1625,7 +1648,6 @@
       </div>
       <div class="auth-msg" id="auth-msg"></div>
       ${isSignup ? `
-        <div class="field-group"><label class="field-label">Access Code (from Admin)</label><input class="name-input code-entry" id="a-code" maxlength="14" autocapitalize="characters" placeholder="RT-XXXX-XXXX"><span class="field-hint">Single-use code locked to this device only.</span></div>
         <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="a-display" maxlength="24" value="${escapeHtml(state.userName)}" placeholder="Shown on leaderboard"></div>
         <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="a-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
         <div class="field-group"><label class="field-label">Email (for 6-digit verification)</label><input class="name-input" id="a-email" type="email" placeholder="you@example.com"></div>
@@ -1651,17 +1673,15 @@
       btn.textContent = isSignup ? 'Creating...' : 'Signing in...';
       try {
         if (isSignup) {
-          const accessCode = document.getElementById('a-code').value.trim().toUpperCase();
           const displayName = document.getElementById('a-display').value.trim();
           const username = document.getElementById('a-user').value.trim();
           const email = document.getElementById('a-email').value.trim();
           const p1 = document.getElementById('a-pw1').value;
           const p2 = document.getElementById('a-pw2').value;
-          if (!accessCode) { showMsg('Please enter the access code from the admin.'); return; }
           if (p1 !== p2) { showMsg('Passwords do not match.'); return; }
           const t = getTotals();
           const resp = await apiCall({
-            action: 'register', accessCode, displayName, username, email, password: p1,
+            action: 'register', displayName, username, email, password: p1,
             points: state.points, streak: state.streak,
             totalAnswered: t.totalAnswered, totalCorrect: t.totalCorrect,
             completedRounds: t.completedCycles, progress: packCompactProgress()
@@ -1759,7 +1779,7 @@
           saveAuth({ token: resp.token, user: resp.user });
           applyCloudUser(resp.user);
           await syncProgress(true);
-          renderAll(); updateAuthGate(); updateAdminButton(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
+          renderAll(); updateAuthGate(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
           showToast(`Welcome, ${resp.user.displayName}!`);
           fetchLiveLeaderboard(false);
         } catch (e) { showMsg(e.message || 'Could not reach server.'); }
@@ -1823,7 +1843,7 @@
         <img src="${isSignup ? REACTIONS.wink_thumbs : REACTIONS.wave_hi}" alt="RT Coach">
         <div>
           <strong>${isSignup ? 'Create Your Account' : 'Welcome Back!'}</strong>
-          <span>${isSignup ? 'Sign up and verify your email to unlock all 30 subjects.' : 'Sign in to access your subjects, progress, and leaderboard.'}</span>
+          <span>${isSignup ? 'Sign up to try 10 free subjects (1 per category) — unlock all 30 anytime with an admin code.' : 'Sign in to access your subjects, progress, and leaderboard.'}</span>
         </div>
       </div>
       <div class="auth-tabs">
@@ -1832,7 +1852,6 @@
       </div>
       <div class="auth-msg" id="g-msg"></div>
       ${isSignup ? `
-        <div class="field-group"><label class="field-label">Access Code (from Admin)</label><input class="name-input code-entry" id="ga-code" maxlength="14" autocapitalize="characters" placeholder="RT-XXXX-XXXX"><span class="field-hint">Single-use code locked to this device only.</span></div>
         <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="ga-display" maxlength="24" placeholder="Shown on leaderboard"></div>
         <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="ga-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
         <div class="field-group"><label class="field-label">Email Address</label><input class="name-input" id="ga-email" type="email" placeholder="you@example.com"></div>
@@ -1858,16 +1877,14 @@
       btn.textContent = isSignup ? 'Creating account...' : 'Signing in...';
       try {
         if (isSignup) {
-          const accessCode = document.getElementById('ga-code').value.trim().toUpperCase();
           const displayName = document.getElementById('ga-display').value.trim();
           const username = document.getElementById('ga-user').value.trim();
           const email = document.getElementById('ga-email').value.trim();
           const p1 = document.getElementById('ga-pw1').value;
           const p2 = document.getElementById('ga-pw2').value;
-          if (!accessCode) { showMsg('Please enter the access code from the admin.'); return; }
           if (!displayName) { showMsg('Please enter your display name.'); return; }
           if (p1 !== p2) { showMsg('Passwords do not match.'); return; }
-          const resp = await apiCall({ action:'register', accessCode, displayName, username, email, password:p1 });
+          const resp = await apiCall({ action:'register', displayName, username, email, password:p1 });
           if (!resp.ok) return showMsg(resp.error || 'Could not create account.');
           renderAuthGate('verify', resp.email);
         } else {
@@ -1881,7 +1898,7 @@
           if (!resp.ok) return showMsg(resp.error || 'Invalid username or password.');
           saveAuth({ token: resp.token, user: resp.user });
           applyCloudUser(resp.user);
-          renderAll(); updateAuthGate(); updateAdminButton(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
+          renderAll(); updateAuthGate(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
           showToast(`Welcome back, ${resp.user.displayName}!`);
           fetchLiveLeaderboard(false);
         }
@@ -1893,259 +1910,64 @@
     });
   }
 
-  // ===== Admin Dashboard =====
-  const adminBtn = document.getElementById('btn-admin');
-  const adminScreen = document.getElementById('admin-screen');
-  const adminScroll = document.getElementById('admin-scroll');
-  const adminUpdated = document.getElementById('admin-updated');
-  let adminData = null;
-  let adminTab = 'users';
-  let adminQuery = '';
-  let adminTimer = null;
-
-  function isAdminUser() {
-    return Boolean(auth && auth.user && auth.user.role === 'admin');
-  }
-
-  function updateAdminButton() {
-    if (adminBtn) adminBtn.style.display = isAdminUser() ? 'inline-flex' : 'none';
-  }
-
-  function timeAgo_(iso) {
-    if (!iso) return 'Never';
-    const ms = Date.parse(iso);
-    if (!ms) return 'Never';
-    const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
-    if (sec < 60) return 'Just now';
-    if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
-    if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`;
-    return `${Math.floor(sec / 86400)}d ago`;
-  }
-
-  function copyText_(txt, msg = 'Copied!') {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy_(txt, msg));
-    } else fallbackCopy_(txt, msg);
-  }
-  function fallbackCopy_(txt, msg) {
-    const ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast(msg); } catch { showToast('Copy failed'); }
-    document.body.removeChild(ta);
-  }
-
-  function stopAdminAutoRefresh() {
-    if (adminTimer) { clearInterval(adminTimer); adminTimer = null; }
-  }
-
-  function closeAdminScreen() {
-    stopAdminAutoRefresh();
-    adminScreen.classList.remove('open');
-    adminScreen.setAttribute('aria-hidden', 'true');
-    if (!backdrop.classList.contains('open') && !quizScreen.classList.contains('open')) {
-      document.body.style.overflow = '';
-    }
-    setActivity('On Home');
-  }
-
-  async function loadAdminData(showMsg = false) {
-    if (!isAdminUser() || !auth.token) return;
-    if (!navigator.onLine) {
-      adminUpdated.textContent = 'Offline — will update when connected';
-      if (showMsg) showToast('You are offline.');
-      return;
-    }
-    adminUpdated.textContent = 'Updating...';
-    try {
-      const resp = await apiCall({ action: 'adminOverview', token: auth.token });
-      if (resp.authExpired) {
-        stopHeartbeat(); stopAdminAutoRefresh(); saveAuth(null); updateAdminButton(); closeAdminScreen(); updateAuthGate();
-        showToast(resp.error || 'Please sign in again.');
-        return;
-      }
-      if (!resp.ok) {
-        adminUpdated.textContent = resp.error || 'Could not load admin data';
-        if (showMsg) showToast(resp.error || 'Error loading admin data');
-        return;
-      }
-      adminData = resp;
-      const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      adminUpdated.textContent = `Updated ${t} · auto every 60s`;
-      renderAdminView();
-      if (showMsg) showToast('Dashboard refreshed!');
-    } catch (e) {
-      adminUpdated.textContent = 'Offline — could not reach server';
-      if (showMsg) showToast('Could not reach server.');
-    }
-  }
-
-  function openAdminScreen() {
-    if (!isAdminUser()) return;
+  // ===== Unlock Full Access (Single-Use Admin Code) =====
+  function openUnlockSheet(subjectTitle = '') {
     SFX.tap();
-    adminScreen.classList.add('open');
-    adminScreen.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    setActivity('Admin Dashboard');
-    renderAdminView();
-    loadAdminData(false);
-    stopAdminAutoRefresh();
-    adminTimer = setInterval(() => {
-      if (adminScreen.classList.contains('open') && navigator.onLine && document.visibilityState === 'visible') {
-        loadAdminData(false);
-      }
-    }, 60000);
-  }
-
-  function renderAdminView() {
-    if (!adminData) {
-      adminScroll.innerHTML = `<div class="lb-empty">Loading admin dashboard...</div>`;
-      return;
-    }
-    const s = adminData.summary || {};
-    const kpis = `
-      <div class="admin-kpis">
-        <div class="admin-kpi"><strong>${s.totalUsers || 0}</strong><span>Total Users</span></div>
-        <div class="admin-kpi green"><strong>${s.onlineCount || 0}</strong><span>Online Now</span></div>
-        <div class="admin-kpi amber"><strong>${s.idleCount || 0}</strong><span>Idle</span></div>
-        <div class="admin-kpi"><strong>${s.offlineCount || 0}</strong><span>Offline</span></div>
-        <div class="admin-kpi gold"><strong>${s.activeCodes || 0}</strong><span>Active Codes</span></div>
-        <div class="admin-kpi"><strong>${s.usedCodes || 0}</strong><span>Used Codes</span></div>
+    openSheet(`
+      <div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Full Access</p><h2 class="sheet-title">${subjectTitle ? `Unlock ${escapeHtml(subjectTitle)}` : 'Unlock All 30 Subjects'}</h2></div><button class="close-btn" data-close>×</button></div>
+      <p class="sheet-copy">You currently have <strong>10 free subjects</strong> (1 per category). Enter the one-time access code from the admin to unlock all 30 subjects on this device.</p>
+      <div class="auth-msg" id="unlock-msg"></div>
+      <div class="field-group">
+        <label class="field-label">Access Code</label>
+        <input class="name-input code-entry" id="unlock-code-input" maxlength="14" autocapitalize="characters" placeholder="RT-XXXX-XXXX">
+        <span class="field-hint">This code works on one device only and cannot be shared.</span>
       </div>
-      <div class="admin-tabs">
-        <button class="admin-tab ${adminTab==='users'?'active':''}" id="adtab-users">Users &amp; Status (${s.totalUsers||0})</button>
-        <button class="admin-tab ${adminTab==='codes'?'active':''}" id="adtab-codes">Access Codes (${s.activeCodes||0})</button>
-      </div>`;
-
-    if (adminTab === 'users') {
-      const q = adminQuery.trim().toLowerCase();
-      const filtered = (adminData.users || []).filter(u =>
-        !q || u.displayName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) || (u.accessCode || '').toLowerCase().includes(q)
-      );
-      adminScroll.innerHTML = kpis + `
-        <input class="admin-search" id="admin-search" placeholder="Search name, @username, email, or code..." value="${escapeHtml(adminQuery)}">
-        <div id="admin-users-list"></div>`;
-
-      const renderUsersList = () => {
-        const q2 = adminQuery.trim().toLowerCase();
-        const filt = (adminData.users || []).filter(u =>
-          !q2 || u.displayName.toLowerCase().includes(q2) || u.username.toLowerCase().includes(q2) ||
-          u.email.toLowerCase().includes(q2) || (u.accessCode || '').toLowerCase().includes(q2)
-        );
-        const listEl = document.getElementById('admin-users-list');
-        if (!listEl) return;
-        listEl.innerHTML = filt.length ? filt.map(u => `
-          <div class="admin-user-card">
-            <div class="admin-user-top">
-              <span class="presence-dot ${u.presence}"></span>
-              <div class="admin-user-name">
-                <strong>${escapeHtml(u.displayName)}${u.role==='admin'?' ★':''}</strong>
-                <span>@${escapeHtml(u.username)} · ${escapeHtml(u.email)}</span>
-              </div>
-              <span class="admin-badge ${u.role==='admin'?'admin':u.presence}">${u.role==='admin'?'Admin':u.presence}</span>
-            </div>
-            <div class="admin-meta">
-              Status: <b>${escapeHtml(u.currentStatus)}</b> · Last seen: <b>${timeAgo_(u.lastSeenAt)}</b><br>
-              Score: <b>${u.points.toLocaleString()} pts</b> · Accuracy: <b>${u.accuracy}%</b> · Answered: <b>${u.totalAnswered}</b> · 🔥 ${u.streak}<br>
-              Device: <b>${u.hasDeviceLock ? escapeHtml(u.deviceLabel || 'Locked device') : 'Not locked yet'}</b>${u.accessCode ? ` · Code: <b>${escapeHtml(u.accessCode)}</b>` : ''}
-            </div>
-            ${u.role !== 'admin' ? `
-              <div class="admin-actions">
-                <button class="btn" data-reset-dev="${escapeHtml(u.userId)}" data-uname="${escapeHtml(u.displayName)}" ${u.hasDeviceLock?'':'disabled'}>Reset Device</button>
-                <button class="btn ${u.suspended?'primary':'danger'}" data-toggle-susp="${escapeHtml(u.userId)}" data-next-susp="${u.suspended?'0':'1'}" data-uname="${escapeHtml(u.displayName)}">${u.suspended?'Restore Access':'Pause Access'}</button>
-              </div>` : ''}
-          </div>
-        `).join('') : `<div class="lb-empty">No matching users found.</div>`;
-
-        listEl.querySelectorAll('[data-reset-dev]').forEach(b => b.addEventListener('click', () => {
-          const uid = b.dataset.resetDev, nm = b.dataset.uname;
-          openSheet(`<div style="text-align:center;padding:8px 4px"><h2 class="sheet-title">Reset Device for ${escapeHtml(nm)}?</h2><p class="sheet-copy" style="margin-top:8px">They will be signed out and allowed to bind their next phone or browser on their next sign in. Their old code stays used.</p><div class="sheet-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="adm-do-reset">Yes, Reset Device</button></div></div>`);
-          document.getElementById('adm-do-reset').addEventListener('click', async () => {
-            closeSheet();
-            const resp = await apiCall({ action:'adminResetDevice', token: auth.token, userId: uid });
-            if (resp.ok) { adminData = resp; renderAdminView(); showToast(`Device reset for ${nm}`); }
-            else showToast(resp.error || 'Could not reset device');
-          });
-        }));
-        listEl.querySelectorAll('[data-toggle-susp]').forEach(b => b.addEventListener('click', async () => {
-          const uid = b.dataset.toggleSusp, next = b.dataset.nextSusp === '1', nm = b.dataset.uname;
-          const resp = await apiCall({ action:'adminSetSuspended', token: auth.token, userId: uid, suspended: next });
-          if (resp.ok) { adminData = resp; renderAdminView(); showToast(next ? `Paused ${nm}` : `Restored ${nm}`); }
-          else showToast(resp.error || 'Action failed');
-        }));
-      };
-      renderUsersList();
-      document.getElementById('admin-search').addEventListener('input', e => { adminQuery = e.target.value; renderUsersList(); });
-    } else {
-      const act = adminData.activeCodes || [];
-      const pend = adminData.pendingCodes || [];
-      const used = adminData.usedCodes || [];
-      adminScroll.innerHTML = kpis + `
-        <div class="code-pool-bar">
-          <strong>${act.length} Ready-to-Give Codes</strong>
-          <button class="code-mini-btn" id="adm-copy-all">Copy All ${act.length}</button>
-        </div>
-        ${act.map(c => `
-          <div class="code-row">
-            <div class="code-val">${escapeHtml(c.code)}</div>
-            <button class="code-mini-btn" data-copy-code="${escapeHtml(c.code)}">Copy</button>
-            <button class="code-mini-btn warn" data-revoke-code="${escapeHtml(c.code)}">Replace</button>
-          </div>
-        `).join('')}
-        ${pend.length ? `<div class="admin-sec-label">Waiting for Email Verification (${pend.length})</div>` + pend.map(c => `
-          <div class="code-row">
-            <div class="code-val pending">${escapeHtml(c.code)}<span class="code-sub">@${escapeHtml(c.usedByUsername || 'pending')} · ${escapeHtml(c.deviceLabel || '')}</span></div>
-            <button class="code-mini-btn warn" data-revoke-code="${escapeHtml(c.code)}">Cancel</button>
-          </div>
-        `).join('') : ''}
-        <div class="admin-sec-label">Used &amp; Replaced History (${used.length})</div>
-        ${used.length ? used.map(c => `
-          <div class="code-row">
-            <div class="code-val used">${escapeHtml(c.code)}<span class="code-sub">${c.status==='revoked'?'Replaced by admin':`Used by @${escapeHtml(c.usedByUsername||'user')} · ${escapeHtml(c.deviceLabel||'')}`}</span></div>
-          </div>
-        `).join('') : `<div class="lb-empty">No codes used yet. Each time a user redeems one, a fresh code is generated automatically.</div>`}`;
-
-      document.getElementById('adm-copy-all').addEventListener('click', () => {
-        copyText_(act.map(x => x.code).join('\n'), `Copied all ${act.length} codes!`);
-      });
-      adminScroll.querySelectorAll('[data-copy-code]').forEach(b => b.addEventListener('click', () => {
-        copyText_(b.dataset.copyCode, `Copied ${b.dataset.copyCode}`);
-      }));
-      adminScroll.querySelectorAll('[data-revoke-code]').forEach(b => b.addEventListener('click', async () => {
-        const code = b.dataset.revokeCode;
-        b.disabled = true; b.textContent = '...';
-        const resp = await apiCall({ action:'adminRevokeCode', token: auth.token, code });
-        if (resp.ok) { adminData = resp; renderAdminView(); showToast(`Replaced ${code} with a new code!`); }
-        else { showToast(resp.error || 'Could not replace code'); b.disabled = false; b.textContent = 'Replace'; }
-      }));
-    }
-
-    document.getElementById('adtab-users').addEventListener('click', () => { SFX.tap(); adminTab = 'users'; renderAdminView(); });
-    document.getElementById('adtab-codes').addEventListener('click', () => { SFX.tap(); adminTab = 'codes'; renderAdminView(); });
+      <div class="sheet-actions">
+        <button class="btn" data-close>Maybe Later</button>
+        <button class="btn gold" id="unlock-submit">Unlock All 30</button>
+      </div>
+    `);
+    const showMsg = (txt, ok=false) => { const m = document.getElementById('unlock-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+    document.getElementById('unlock-submit').addEventListener('click', async () => {
+      const code = document.getElementById('unlock-code-input').value.trim().toUpperCase();
+      if (!code) return showMsg('Please enter the access code from the admin.');
+      const btn = document.getElementById('unlock-submit');
+      btn.disabled = true; btn.textContent = 'Checking...';
+      try {
+        const resp = await apiCall({ action: 'unlockWithCode', token: auth && auth.token, accessCode: code });
+        if (resp.authExpired) {
+          stopHeartbeat(); saveAuth(null); closeSheet(); updateAuthGate();
+          showToast(resp.error || 'Please sign in again.');
+          return;
+        }
+        if (!resp.ok) return showMsg(resp.error || 'Invalid access code.');
+        saveAuth({ token: auth.token, user: resp.user });
+        applyCloudUser(resp.user);
+        renderAll(); closeSheet(); SFX.complete(100, true);
+        showToast('All 30 subjects unlocked!');
+      } catch (e) {
+        showMsg(e.message || 'Need internet to verify your code.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Unlock All 30'; }
+      }
+    });
   }
-
-  adminBtn.addEventListener('click', openAdminScreen);
-  document.getElementById('admin-close').addEventListener('click', closeAdminScreen);
-  document.getElementById('admin-refresh').addEventListener('click', () => { SFX.tap(); loadAdminData(true); });
 
   async function refreshSessionOnBoot() {
     await initDeviceToken();
-    if (!auth || !auth.token) { updateAdminButton(); updateAuthGate(); return; }
-    updateAdminButton();
+    if (!auth || !auth.token) { updateAuthGate(); return; }
     startHeartbeat();
     if (!navigator.onLine) return;
     try {
       const resp = await apiCall({ action:'me', token: auth.token });
       if (resp.authExpired) {
-        stopHeartbeat(); saveAuth(null); updateAdminButton(); updateAuthGate();
+        stopHeartbeat(); saveAuth(null); updateAuthGate();
         showToast(resp.error || 'Please sign in again.');
         return;
       }
       if (resp.ok && resp.user) {
         saveAuth({ token: auth.token, user: resp.user });
         applyCloudUser(resp.user);
-        updateAdminButton();
         renderAll();
         sendHeartbeat();
       }
@@ -2154,7 +1976,6 @@
 
   updatePwaInstallUI();
   updateAuthGate();
-  updateAdminButton();
   renderAll();
   refreshSessionOnBoot();
 })();

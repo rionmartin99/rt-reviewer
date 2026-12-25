@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100836">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="./icons/favicon-32.png">
+<title>RT Reviewer — Admin Dashboard</title>
+<style>
+  :root {
+    --bg: #080421;
+    --card: rgba(255,255,255,0.055);
+    --line: rgba(178,138,255,0.28);
+    --text: #f7f5ff;
+    --muted: #b9b1e2;
+    --gold: #ffd343;
+    --green: #2ee891;
+    --amber: #ffbe55;
+    --red: #ff6b86;
+    --purple: #9b5cff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--text);
+    background:
+      radial-gradient(ellipse at 14% 6%, rgba(128,48,255,0.38) 0%, transparent 45%),
+      radial-gradient(ellipse at 86% 88%, rgba(56,108,255,0.24) 0%, transparent 46%),
+      linear-gradient(180deg, #120842 0%, #090526 55%, #06031a 100%);
+  }
+  button, input { font-family: inherit; }
+
+  /* Login Gate */
+  .gate { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px 14px; }
+  .gate-card {
+    width: 100%; max-width: 400px; padding: 24px 20px; border-radius: 24px;
+    border: 1.5px solid rgba(178,138,255,0.62);
+    background: linear-gradient(160deg, rgba(38,20,108,0.96), rgba(12,8,46,0.98));
+    box-shadow: 0 24px 70px rgba(0,0,0,0.6), 0 0 32px rgba(132,62,255,0.3);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 14px; }
+  .brand svg { width: 36px; height: 36px; filter: drop-shadow(0 0 10px rgba(255,211,67,0.45)); }
+  .brand strong { display: block; font-size: 14px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+  .brand span { display: block; font-size: 11px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 800; color: #ddd6ff; margin-bottom: 5px; }
+  .inp { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid rgba(166,132,255,0.45); background: rgba(11,7,45,0.88); color: #fff; font-size: 13.5px; font-weight: 700; outline: none; }
+  .inp:focus { border-color: var(--gold); }
+  .pw-wrap { position: relative; }
+  .pw-wrap .inp { padding-right: 44px; }
+  .pw-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: rgba(214,200,255,0.86); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .pw-toggle svg { width: 19px; height: 19px; pointer-events: none; }
+  .msg { display: none; margin-bottom: 12px; padding: 9px 11px; border-radius: 11px; font-size: 12px; font-weight: 700; line-height: 1.35; }
+  .msg.err { display: block; background: rgba(255,93,122,0.18); border: 1px solid rgba(255,93,122,0.5); color: #ffb3c2; }
+  .msg.ok { display: block; background: rgba(46,232,145,0.16); border: 1px solid rgba(46,232,145,0.45); color: #9effcc; }
+  .btn {
+    min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.4px solid rgba(178,138,255,0.42);
+    background: rgba(255,255,255,0.06); color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(135deg, #8c4bff, #4e6cff); border-color: rgba(215,186,255,0.85); }
+  .btn.gold { background: linear-gradient(135deg, #ffde59, #ffb627); border-color: #fff2a8; color: #1f1200; }
+  .btn.danger { background: rgba(255,93,122,0.16); border-color: rgba(255,93,122,0.48); color: #ffb3c2; }
+  .btn.full { width: 100%; min-height: 44px; font-size: 13.5px; }
+
+  /* Dashboard */
+  .dash { display: none; max-width: 980px; margin: 0 auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 28px); }
+  .dash.open { display: block; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 12px; margin-bottom: 14px; border-radius: 16px;
+    background: rgba(15,9,52,0.92); border: 1px solid var(--line); backdrop-filter: blur(10px);
+  }
+  .topbar-title { flex: 1; min-width: 160px; }
+  .topbar-title strong { display: block; font-size: 15.5px; font-weight: 900; }
+  .topbar-title span { display: block; font-size: 11px; color: var(--muted); }
+  .topbar-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .topbar-actions .btn { min-height: 34px; font-size: 11.5px; padding: 0 11px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .kpi { padding: 12px 10px; border-radius: 15px; background: var(--card); border: 1px solid var(--line); text-align: center; }
+  .kpi strong { display: block; font-size: 20px; font-weight: 900; }
+  .kpi.green strong { color: var(--green); }
+  .kpi.amber strong { color: var(--amber); }
+  .kpi.gold strong { color: var(--gold); }
+  .kpi span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+  .tab { min-height: 42px; border-radius: 13px; border: 1.4px solid rgba(178,138,255,0.34); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; }
+  .tab.active { background: linear-gradient(135deg, rgba(145,76,255,0.55), rgba(74,108,255,0.45)); border-color: rgba(210,178,255,0.85); color: #fff; }
+
+  .search-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .search-row .inp { flex: 1; min-width: 190px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .ucard { padding: 13px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .utop { display: flex; align-items: center; gap: 9px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+  .dot.online { background: var(--green); box-shadow: 0 0 9px rgba(46,232,145,0.85); }
+  .dot.idle { background: var(--amber); }
+  .dot.offline { background: #7f7a9e; }
+  .dot.suspended { background: var(--red); }
+  .uname { flex: 1; min-width: 0; }
+  .uname strong { display: block; font-size: 14px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .uname span { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(255,255,255,0.09); color: #ddd6ff; }
+  .badge.online { background: rgba(46,232,145,0.18); color: #7dffc0; }
+  .badge.idle { background: rgba(255,190,85,0.18); color: #ffd480; }
+  .badge.suspended { background: rgba(255,93,122,0.2); color: #ffa6b8; }
+  .badge.admin { background: rgba(255,211,67,0.22); color: #ffe88f; }
+  .badge.unlocked { background: rgba(46,232,145,0.16); color: #8dffca; }
+  .badge.free { background: rgba(155,92,255,0.22); color: #d8c2ff; }
+  .meta { font-size: 11.5px; color: #d6cffc; line-height: 1.55; }
+  .meta b { color: #fff; }
+  .uactions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .uactions .btn { flex: 1; min-height: 32px; font-size: 11px; padding: 0 8px; border-radius: 9px; white-space: nowrap; }
+
+  .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; flex-wrap: wrap; }
+  .code-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+  .crow { display: flex; align-items: center; gap: 7px; padding: 10px 11px; border-radius: 13px; background: var(--card); border: 1px solid var(--line); }
+  .cval { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 900; letter-spacing: 0.08em; color: #ffe88f; }
+  .cval.used { color: #9c95bd; text-decoration: line-through; }
+  .csub { display: block; font-family: system-ui, sans-serif; letter-spacing: 0; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .cbtn { min-height: 30px; padding: 0 9px; border-radius: 9px; border: 1px solid rgba(178,138,255,0.42); background: rgba(145,76,255,0.22); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .cbtn.warn { border-color: rgba(255,93,122,0.48); background: rgba(255,93,122,0.16); color: #ffb3c2; }
+  .sec-label { margin: 18px 0 9px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .empty { text-align: center; padding: 24px 12px; font-size: 13px; color: var(--muted); border-radius: 14px; background: var(--card); border: 1px dashed var(--line); }
+
+  .toast {
+    position: fixed; left: 50%; top: 18px; transform: translateX(-50%) translateY(-80px);
+    padding: 10px 16px; border-radius: 999px; background: rgba(20,13,60,0.96);
+    border: 1.4px solid var(--gold); color: #fff; font-size: 12.5px; font-weight: 800;
+    z-index: 99; transition: transform 0.22s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Modal confirm */
+  .modal-bg { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(4,2,18,0.72); backdrop-filter: blur(6px); }
+  .modal-bg.open { display: flex; }
+  .modal { width: 100%; max-width: 380px; padding: 20px; border-radius: 20px; background: #170d4a; border: 1.5px solid rgba(178,138,255,0.6); box-shadow: 0 24px 60px rgba(0,0,0,0.6); text-align: center; }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .modal .row { display: flex; gap: 9px; }
+  .modal .row .btn { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="#ffd343" opacity="0.14"/>
+        <path d="M32 32 L17 9.5 A27 27 0 0 0 5 32 Z" fill="#ffd343"/>
+        <path d="M32 32 L47 9.5 A27 27 0 0 1 59 32 Z" fill="#ffd343"/>
+        <path d="M32 32 L44.5 55.8 A27 27 0 0 1 19.5 55.8 Z" fill="#ffd343"/>
+        <circle cx="32" cy="32" r="9.2" fill="#0d0833"/>
+        <circle cx="32" cy="32" r="5.6" fill="#ffd343"/>
+      </svg>
+      <div><strong>RT Reviewer</strong><span>Admin Console</span></div>
+    </div>
+    <div class="msg" id="login-msg"></div>
+    <div class="field"><label for="adm-user">Admin Username or Email</label><input class="inp" id="adm-user" autocapitalize="none" placeholder="Enter admin username or email"></div>
+    <div class="field">
+      <label for="adm-pw">Password</label>
+      <div class="pw-wrap">
+        <input class="inp" id="adm-pw" type="password" placeholder="Enter password">
+        <button type="button" class="pw-toggle" id="adm-pw-eye" aria-label="Show password" aria-pressed="false"></button>
+      </div>
+    </div>
+    <button class="btn primary full" id="adm-login">Sign In to Admin</button>
+    <p style="margin:12px 0 0;font-size:11px;color:var(--muted);text-align:center;line-height:1.4">Separate console for authorized admins only.<br>Student accounts cannot sign in here.</p>
+  </div>
+</div>
+
+<main class="dash" id="dash">
+  <header class="topbar">
+    <div class="topbar-title">
+      <strong>RT Reviewer — Admin Dashboard</strong>
+      <span id="updated-lbl">Auto-updates every 60s when online</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="btn-refresh">Refresh</button>
+      <button class="btn danger" id="btn-logout">Sign Out</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-users">Users &amp; Status</button>
+    <button class="tab" id="tab-codes">Access Codes (20)</button>
+  </div>
+
+  <section id="panel-users">
+    <div class="search-row">
+      <input class="inp" id="search-users" placeholder="Search name, @username, email, or code...">
+    </div>
+    <div class="grid" id="users-grid"></div>
+  </section>
+
+  <section id="panel-codes" style="display:none">
+    <div class="code-bar">
+      <strong id="codes-heading" style="font-size:14px">20 Ready-to-Give Codes</strong>
+      <button class="btn gold" id="btn-copy-all" style="min-height:34px;font-size:11.5px">Copy All 20</button>
+    </div>
+    <div class="code-grid" id="active-codes-grid"></div>
+    <div class="sec-label" id="used-label">Used &amp; Replaced History</div>
+    <div class="code-grid" id="used-codes-grid"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <p id="modal-body"></p>
+    <div class="row">
+      <button class="btn" id="modal-cancel">Cancel</button>
+      <button class="btn primary" id="modal-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyx-N_WQ5nLHLnY0p5vDtZPil_pLYaDMPGVDhF8gbbm7aVs6EIg4XPCNu6vpsZ5HvqX/exec';
+  const ADM_AUTH_KEY = 'rt_reviewer_admin_auth_v1';
+  const EYE_SHOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_HIDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.16 4.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  const gate = document.getElementById('gate');
+  const dash = document.getElementById('dash');
+  const loginMsg = document.getElementById('login-msg');
+  const updatedLbl = document.getElementById('updated-lbl');
+  const toastEl = document.getElementById('toast');
+  const pwEye = document.getElementById('adm-pw-eye');
+  const pwInp = document.getElementById('adm-pw');
+  pwEye.innerHTML = EYE_SHOW;
+  pwEye.addEventListener('click', () => {
+    const show = pwInp.type === 'password';
+    pwInp.type = show ? 'text' : 'password';
+    pwEye.innerHTML = show ? EYE_HIDE : EYE_SHOW;
+    pwEye.setAttribute('aria-pressed', show ? 'true' : 'false');
+    pwEye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    pwInp.focus();
+  });
+
+  let admAuth = (() => { try { return JSON.parse(localStorage.getItem(ADM_AUTH_KEY) || 'null'); } catch { return null; } })();
+  let data = null;
+  let activeTab = 'users';
+  let refreshTimer = null;
+  let toastTimer = null;
+
+  function saveAuth(a) {
+    admAuth = a;
+    try { if (a) localStorage.setItem(ADM_AUTH_KEY, JSON.stringify(a)); else localStorage.removeItem(ADM_AUTH_KEY); } catch {}
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function showToast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  }
+  function setLoginMsg(txt, ok=false) {
+    loginMsg.className = 'msg ' + (ok ? 'ok' : 'err');
+    loginMsg.textContent = txt;
+  }
+  function timeAgo(iso) {
+    if (!iso) return 'Never';
+    const ms = Date.parse(iso);
+    if (!ms) return 'Never';
+    const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (s < 60) return 'Just now';
+    if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+    return `${Math.floor(s / 86400)}d ago`;
+  }
+  function copyText(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+    } else fallbackCopy(txt, okMsg);
+  }
+  function fallbackCopy(txt, okMsg) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(okMsg); } catch { showToast('Copy failed'); }
+    document.body.removeChild(ta);
+  }
+  function confirmModal(title, body, okLabel, onOk) {
+    const bg = document.getElementById('modal-bg');
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').textContent = body;
+    const okBtn = document.getElementById('modal-ok');
+    okBtn.textContent = okLabel;
+    bg.classList.add('open');
+    const close = () => { bg.classList.remove('open'); okBtn.onclick = null; document.getElementById('modal-cancel').onclick = null; };
+    document.getElementById('modal-cancel').onclick = close;
+    okBtn.onclick = () => { close(); onOk(); };
+  }
+
+  async function api(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const txt = await res.text();
+    try { return JSON.parse(txt); } catch { throw new Error('Server error — please try again.'); }
+  }
+
+  function showGate(errText = '') {
+    stopAuto();
+    gate.style.display = 'flex';
+    dash.classList.remove('open');
+    if (errText) setLoginMsg(errText);
+  }
+  function showDash() {
+    gate.style.display = 'none';
+    dash.classList.add('open');
+    loadOverview(false);
+    startAuto();
+  }
+  function startAuto() {
+    stopAuto();
+    refreshTimer = setInterval(() => {
+      if (navigator.onLine && document.visibilityState === 'visible' && admAuth && admAuth.token) loadOverview(false);
+    }, 60000);
+  }
+  function stopAuto() { if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; } }
+
+  async function loadOverview(toastOnOk) {
+    if (!admAuth || !admAuth.token) return showGate();
+    if (!navigator.onLine) {
+      updatedLbl.textContent = 'Offline — will update when connected';
+      if (toastOnOk) showToast('You are offline.');
+      return;
+    }
+    updatedLbl.textContent = 'Updating...';
+    try {
+      const resp = await api({ action: 'adminOverview', token: admAuth.token });
+      if (resp.authExpired) { saveAuth(null); return showGate(resp.error || 'Session expired. Please sign in again.'); }
+      if (!resp.ok) {
+        if (String(resp.error || '').toLowerCase().includes('admin')) { saveAuth(null); return showGate(resp.error); }
+        updatedLbl.textContent = resp.error || 'Failed to load';
+        return;
+      }
+      data = resp;
+      const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      updatedLbl.textContent = `Updated ${t} · auto every 60s when online`;
+      render();
+      if (toastOnOk) showToast('Dashboard refreshed!');
+    } catch (e) {
+      updatedLbl.textContent = 'Offline — could not reach server';
+      if (toastOnOk) showToast('Could not reach server.');
+    }
+  }
+
+  function render() {
+    if (!data) return;
+    const s = data.summary || {};
+    document.getElementById('kpis').innerHTML = `
+      <div class="kpi"><strong>${s.totalUsers || 0}</strong><span>Total Users</span></div>
+      <div class="kpi green"><strong>${s.onlineCount || 0}</strong><span>Online Now</span></div>
+      <div class="kpi amber"><strong>${s.idleCount || 0}</strong><span>Idle</span></div>
+      <div class="kpi"><strong>${s.unlockedCount || 0}</strong><span>Full Access</span></div>
+      <div class="kpi gold"><strong>${s.activeCodes || 0}</strong><span>Ready Codes</span></div>
+      <div class="kpi"><strong>${s.usedCodes || 0}</strong><span>Used Codes</span></div>`;
+    document.getElementById('tab-users').textContent = `Users & Status (${s.totalUsers || 0})`;
+    document.getElementById('tab-codes').textContent = `Access Codes (${s.activeCodes || 0})`;
+    renderUsers();
+    renderCodes();
+  }
+
+  function renderUsers() {
+    if (!data) return;
+    const q = (document.getElementById('search-users').value || '').trim().toLowerCase();
+    const list = (data.users || []).filter(u =>
+      !q || u.displayName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) ||
+      u.email.toLowerCase().includes(q) || (u.accessCode || '').toLowerCase().includes(q)
+    );
+    const grid = document.getElementById('users-grid');
+    if (!list.length) { grid.innerHTML = `<div class="empty">No matching users found.</div>`; return; }
+    grid.innerHTML = list.map(u => `
+      <div class="ucard">
+        <div class="utop">
+          <span class="dot ${esc(u.presence)}"></span>
+          <div class="uname">
+            <strong>${esc(u.displayName)}${u.role==='admin'?' ★':''}</strong>
+            <span>@${esc(u.username)} · ${esc(u.email)}</span>
+          </div>
+          <span class="badge ${u.role==='admin'?'admin':esc(u.presence)}">${u.role==='admin'?'Admin':esc(u.presence)}</span>
+        </div>
+        <div class="meta">
+          Plan: <span class="badge ${u.unlocked?'unlocked':'free'}">${u.unlocked?'Full Access':'Free Tier (10)'}</span><br>
+          Status: <b>${esc(u.currentStatus)}</b> · Last seen: <b>${timeAgo(u.lastSeenAt)}</b><br>
+          Score: <b>${u.points.toLocaleString()} pts</b> · Accuracy: <b>${u.accuracy}%</b> · Answered: <b>${u.totalAnswered}</b> · 🔥 ${u.streak}<br>
+          Device: <b>${u.hasDeviceLock ? esc(u.deviceLabel || 'Locked device') : 'Not locked yet'}</b>${u.accessCode ? ` · Code: <b>${esc(u.accessCode)}</b>` : ''}
+        </div>
+        ${u.role !== 'admin' ? `
+          <div class="uactions">
+            <button class="btn" data-reset="${esc(u.userId)}" data-name="${esc(u.displayName)}" ${u.hasDeviceLock?'':'disabled'}>Reset Device</button>
+            <button class="btn ${u.unlocked?'':'gold'}" data-unlock="${esc(u.userId)}" data-next="${u.unlocked?'0':'1'}" data-name="${esc(u.displayName)}">${u.unlocked?'Set Free':'Unlock All'}</button>
+            <button class="btn ${u.suspended?'primary':'danger'}" data-susp="${esc(u.userId)}" data-next="${u.suspended?'0':'1'}" data-name="${esc(u.displayName)}">${u.suspended?'Restore':'Pause'}</button>
+          </div>` : ''}
+      </div>`).join('');
+
+    grid.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
+      const uid = b.dataset.reset, nm = b.dataset.name;
+      confirmModal(`Reset device for ${nm}?`, 'They will be signed out and allowed to bind their next phone/browser on next sign in. Their old code stays used.', 'Reset Device', async () => {
+        const resp = await api({ action:'adminResetDevice', token: admAuth.token, userId: uid });
+        if (resp.ok) { data = resp; render(); showToast(`Device reset for ${nm}`); }
+        else showToast(resp.error || 'Failed');
+      });
+    }));
+    grid.querySelectorAll('[data-unlock]').forEach(b => b.addEventListener('click', async () => {
+      const uid = b.dataset.unlock, next = b.dataset.next === '1', nm = b.dataset.name;
+      const resp = await api({ action:'adminSetUnlocked', token: admAuth.token, userId: uid, unlocked: next });
+      if (resp.ok) { data = resp; render(); showToast(next ? `Unlocked all 30 for ${nm}` : `Set ${nm} to Free Tier`); }
+      else showToast(resp.error || 'Failed');
+    }));
+    grid.querySelectorAll('[data-susp]').forEach(b => b.addEventListener('click', async () => {
+      const uid = b.dataset.susp, next = b.dataset.next === '1', nm = b.dataset.name;
+      const resp = await api({ action:'adminSetSuspended', token: admAuth.token, userId: uid, suspended: next });
+      if (resp.ok) { data = resp; render(); showToast(next ? `Paused ${nm}` : `Restored ${nm}`); }
+      else showToast(resp.error || 'Failed');
+    }));
+  }
+
+  function renderCodes() {
+    if (!data) return;
+    const act = data.activeCodes || [];
+    const used = data.usedCodes || [];
+    document.getElementById('codes-heading').textContent = `${act.length} Ready-to-Give Codes`;
+    document.getElementById('btn-copy-all').textContent = `Copy All ${act.length}`;
+    document.getElementById('used-label').textContent = `Used & Replaced History (${used.length})`;
+
+    document.getElementById('active-codes-grid').innerHTML = act.map(c => `
+      <div class="crow">
+        <div class="cval">${esc(c.code)}</div>
+        <button class="cbtn" data-copy="${esc(c.code)}">Copy</button>
+        <button class="cbtn warn" data-rep="${esc(c.code)}">Replace</button>
+      </div>`).join('');
+
+    document.getElementById('used-codes-grid').innerHTML = used.length ? used.map(c => `
+      <div class="crow">
+        <div class="cval used">${esc(c.code)}<span class="csub">${c.status==='revoked'?'Replaced by admin':`Used by @${esc(c.usedByUsername||'user')} · ${esc(c.deviceLabel||'')}`}</span></div>
+      </div>`).join('') : `<div class="empty">No codes used yet. Each time a user unlocks with a code, a fresh replacement is automatically generated.</div>`;
+
+    document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, `Copied ${b.dataset.copy}`)));
+    document.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', async () => {
+      const code = b.dataset.rep;
+      b.disabled = true; b.textContent = '...';
+      const resp = await api({ action:'adminRevokeCode', token: admAuth.token, code });
+      if (resp.ok) { data = resp; render(); showToast(`Replaced ${code} with a new code!`); }
+      else { showToast(resp.error || 'Failed'); b.disabled = false; b.textContent = 'Replace'; }
+    }));
+  }
+
+  document.getElementById('adm-login').addEventListener('click', async () => {
+    const btn = document.getElementById('adm-login');
+    const username = document.getElementById('adm-user').value.trim();
+    const password = document.getElementById('adm-pw').value;
+    if (!username || !password) return setLoginMsg('Enter your admin username/email and password.');
+    btn.disabled = true; btn.textContent = 'Signing in...';
+    try {
+      const resp = await api({ action:'login', username, password });
+      if (!resp.ok) return setLoginMsg(resp.error || 'Invalid login.');
+      if (!resp.user || resp.user.role !== 'admin') {
+        api({ action:'logout', token: resp.token }).catch(() => {});
+        return setLoginMsg('This account does not have admin access.');
+      }
+      saveAuth({ token: resp.token, user: resp.user });
+      showDash();
+    } catch (e) { setLoginMsg(e.message || 'Could not reach server.'); }
+    finally { btn.disabled = false; btn.textContent = 'Sign In to Admin'; }
+  });
+
+  document.getElementById('btn-refresh').addEventListener('click', () => loadOverview(true));
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    const tok = admAuth && admAuth.token;
+    saveAuth(null);
+    if (tok) api({ action:'logout', token: tok }).catch(() => {});
+    showGate();
+  });
+  document.getElementById('btn-copy-all').addEventListener('click', () => {
+    const act = (data && data.activeCodes) || [];
+    copyText(act.map(x => x.code).join('\n'), `Copied all ${act.length} codes!`);
+  });
+  document.getElementById('search-users').addEventListener('input', renderUsers);
+  document.getElementById('tab-users').addEventListener('click', () => {
+    activeTab = 'users';
+    document.getElementById('tab-users').classList.add('active');
+    document.getElementById('tab-codes').classList.remove('active');
+    document.getElementById('panel-users').style.display = '';
+    document.getElementById('panel-codes').style.display = 'none';
+  });
+  document.getElementById('tab-codes').addEventListener('click', () => {
+    activeTab = 'codes';
+    document.getElementById('tab-codes').classList.add('active');
+    document.getElementById('tab-users').classList.remove('active');
+    document.getElementById('panel-codes').style.display = '';
+    document.getElementById('panel-users').style.display = 'none';
+  });
+  window.addEventListener('online', () => { if (admAuth && admAuth.token && dash.classList.contains('open')) loadOverview(false); });
+
+  if (admAuth && admAuth.token) showDash();
+  else showGate();
+})();
+</script>
+</body>
+</html>
