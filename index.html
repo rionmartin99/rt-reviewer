@@ -984,7 +984,9 @@
   function openSheet(html) {
     lastFocus = document.activeElement; sheetBody.innerHTML = html;
     backdrop.classList.add('open'); backdrop.setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden';
-    const c = sheetBody.querySelector('[data-close]'); if (c) { c.addEventListener('click', closeSheet); c.focus(); }
+    const closeBtns = sheetBody.querySelectorAll('[data-close]');
+    closeBtns.forEach(b => b.addEventListener('click', closeSheet));
+    if (closeBtns[0]) closeBtns[0].focus();
   }
   function closeSheet() {
     backdrop.classList.remove('open'); backdrop.setAttribute('aria-hidden','true');
