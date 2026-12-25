@@ -346,6 +346,24 @@
     .subject-card { grid-template-columns: 72px minmax(0, 1fr) 13px; gap: 8px; }
     .subject-thumb { width: 72px; height: 54px; }
   }
+
+  /* Auth & Live Leaderboard UI */
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .auth-tab { padding: 9px; border-radius: 11px; background: rgba(255,255,255,0.06); border: 1px solid rgba(168,132,255,0.28); font-size: 12.5px; font-weight: 800; color: #cfc6f5; }
+  .auth-tab.active { background: linear-gradient(95deg,#9a47ff,#6b24e3); border-color: #d6b2ff; color: #fff; }
+  .field-group { margin-bottom: 10px; }
+  .field-label { display: block; font-size: 11.5px; font-weight: 750; color: #d8d0ff; margin-bottom: 4px; }
+  .auth-msg { font-size: 12px; font-weight: 700; padding: 9px 11px; border-radius: 11px; margin-bottom: 10px; display: none; line-height: 1.38; }
+  .auth-msg.err { display: block; background: rgba(255,59,92,0.16); border: 1px solid rgba(255,92,122,0.48); color: #ffb2c1; }
+  .auth-msg.ok  { display: block; background: rgba(85,246,153,0.14); border: 1px solid rgba(85,246,153,0.45); color: #a7ffd0; }
+  .code-input { text-align: center; font-size: 22px; letter-spacing: 0.35em; font-weight: 900; padding: 12px; }
+  .text-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 750; color: var(--cyan); text-decoration: underline; }
+  .acct-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 14px; background: rgba(132,62,255,0.16); border: 1px solid rgba(178,136,255,0.45); margin-bottom: 10px; }
+  .acct-card strong { display: block; font-size: 13.5px; color: #fff; }
+  .acct-card span { display: block; font-size: 11px; color: var(--muted); }
+  .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .lb-empty { text-align: center; padding: 18px 10px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
 </style>
 </head>
 <body>
@@ -792,18 +810,7 @@
     }).join('');
 
     // Leaderboard
-    const peers = [
-      { name:'Alyssa M.', score:940, init:'A' }, { name:'Marco V.', score:790, init:'M' },
-      { name:'Clara D.', score:560, init:'C' },  { name:'Kenji T.', score:340, init:'K' },
-      { name:`${state.userName} (You)`, score:state.points, init:(state.userName[0]||'R').toUpperCase(), me:true },
-      { name:'Sofia R.', score:150, init:'S' },  { name:'Jayson P.', score:65, init:'J' }
-    ].sort((a,b) => b.score - a.score);
-    const top3 = peers.slice(0,3);
-    document.getElementById('lb-podium').innerHTML = [top3[1],top3[0],top3[2]].map((p,idx) => {
-      const rank = idx === 1 ? 1 : (idx === 0 ? 2 : 3);
-      return `<div class="podium-slot ${rank===1?'first':''}"><div class="podium-rank">#${rank}</div><div class="podium-avatar">${escapeHtml(p.init)}</div><div class="podium-name">${escapeHtml(p.name.replace(' (You)',''))}</div><div class="podium-score">${p.score.toLocaleString()}</div></div>`;
-    }).join('');
-    document.getElementById('lb-list').innerHTML = peers.map((p,i) => `<div class="lb-row ${p.me?'me':''}"><span class="lb-rank">${i+1}</span><span class="lb-name">${escapeHtml(p.name)}</span><span class="lb-score">${p.score.toLocaleString()} pts</span></div>`).join('');
+    renderLiveLeaderboard();
   }
 
   document.querySelectorAll('.mode-chip').forEach(chip => chip.addEventListener('click', () => {
@@ -816,6 +823,7 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
     document.querySelectorAll('.nav-btn').forEach(b => { const a = b.dataset.tab === tabId; b.classList.toggle('active', a); b.setAttribute('aria-selected', String(a)); });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tabId === 'leaderboard') fetchLiveLeaderboard(false);
   }
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   document.getElementById('brand-home').addEventListener('click', () => switchTab('home'));
@@ -983,6 +991,7 @@
       document.getElementById('sum-home').addEventListener('click', closeQuizScreen);
       document.getElementById('sum-again').addEventListener('click', () => launchFullScreenQuiz(courseId, sliceLimit));
       showToast(rolledOverNow ? `Round ${deck.sessionNum} ready with 100 fresh questions!` : `${course.title}: +${sliceCorrect*5} pts`);
+      syncProgress(true);
     }
 
     renderStep();
@@ -1036,6 +1045,320 @@
   });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  }
+
+
+  // ===== Online Account & All-Time Leaderboard (Google Sheets + Apps Script) =====
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyx-N_WQ5nLHLnY0p5vDtZPil_pLYaDMPGVDhF8gbbm7aVs6EIg4XPCNu6vpsZ5HvqX/exec';
+  const AUTH_KEY = 'rt_reviewer_auth_v1';
+  let auth = (() => {
+    try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch { return null; }
+  })();
+  let liveLbData = null;
+  let lbLoading = false;
+  let lastSyncText = '';
+
+  function saveAuth(data) {
+    auth = data;
+    try {
+      if (data) localStorage.setItem(AUTH_KEY, JSON.stringify(data));
+      else localStorage.removeItem(AUTH_KEY);
+    } catch {}
+  }
+
+  async function apiCall(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try { return JSON.parse(text); }
+    catch { throw new Error('Server needs one-time setup authorization first.'); }
+  }
+
+  function packCompactProgress() {
+    const out = {};
+    ALL_IDS.forEach(id => {
+      const d = state.decks[id];
+      if (d.cursor > 0 || d.totalAnswered > 0 || d.completedSessions > 0) {
+        out[id] = {
+          s: d.sessionNum, c: d.cursor, a: d.totalAnswered,
+          r: d.totalCorrect, d: d.completedSessions, b: d.bestAccuracy
+        };
+      }
+    });
+    return out;
+  }
+
+  function applyCloudUser(u) {
+    if (!u) return;
+    if (u.displayName) state.userName = u.displayName;
+    if (typeof u.points === 'number' && u.points > state.points) state.points = u.points;
+    if (typeof u.streak === 'number' && u.streak > state.streak) state.streak = u.streak;
+    if (u.progress && typeof u.progress === 'object') {
+      Object.keys(u.progress).forEach(id => {
+        const p = u.progress[id], d = state.decks[id];
+        if (!d || !p) return;
+        if ((p.a || 0) >= d.totalAnswered) {
+          d.sessionNum = p.s || d.sessionNum;
+          d.cursor = Math.min(d.activeQueue.length - 1, p.c || 0);
+          d.totalAnswered = p.a || 0;
+          d.totalCorrect = p.r || 0;
+          d.completedSessions = p.d || 0;
+          d.bestAccuracy = p.b || 0;
+        }
+      });
+    }
+    saveState();
+  }
+
+  async function syncProgress(silent = true, force = false) {
+    if (!auth || !auth.token) return;
+    const t = getTotals();
+    try {
+      const resp = await apiCall({
+        action: 'sync',
+        token: auth.token,
+        displayName: state.userName,
+        points: state.points,
+        streak: state.streak,
+        lastStudyDate: new Date().toISOString().slice(0, 10),
+        totalAnswered: t.totalAnswered,
+        totalCorrect: t.totalCorrect,
+        completedRounds: t.completedCycles,
+        progress: packCompactProgress(),
+        force: force
+      });
+      if (resp.authExpired) {
+        saveAuth(null);
+        if (!silent) showToast('Please sign in again.');
+        return;
+      }
+      if (resp.ok) {
+        lastSyncText = 'Synced just now';
+        if (!silent) showToast('Progress saved online!');
+      } else if (!silent) {
+        showToast(resp.error || 'Could not sync right now.');
+      }
+    } catch (err) {
+      if (!silent) showToast('Offline — saved on your phone.');
+    }
+  }
+
+  async function fetchLiveLeaderboard(showMsg = false) {
+    if (lbLoading) return;
+    lbLoading = true;
+    const listEl = document.getElementById('lb-list');
+    if (listEl && !liveLbData) {
+      listEl.innerHTML = '<div class="lb-empty">Loading rankings...</div>';
+    }
+    try {
+      const resp = await apiCall({ action: 'leaderboard', token: auth ? auth.token : '' });
+      if (resp.ok && Array.isArray(resp.leaderboard)) {
+        liveLbData = resp;
+        if (showMsg) showToast('Rankings updated!');
+      } else if (showMsg) {
+        showToast(resp.error || 'Rankings unavailable right now.');
+      }
+    } catch {
+      if (showMsg) showToast('Offline — connect to view rankings.');
+    } finally {
+      lbLoading = false;
+      renderLiveLeaderboard();
+    }
+  }
+
+  function renderLiveLeaderboard() {
+    const pod = document.getElementById('lb-podium');
+    const list = document.getElementById('lb-list');
+    if (!pod || !list) return;
+
+    const statusLine = auth && auth.user
+      ? `<div class="acct-card"><div><strong>${escapeHtml(auth.user.displayName)}</strong><span>@${escapeHtml(auth.user.username)} · Verified ✓${liveLbData && liveLbData.myRank ? ' · Rank #' + liveLbData.myRank : ''}</span></div><button class="btn" id="lb-refresh-btn" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Refresh</button></div>`
+      : `<div class="acct-card"><div><strong>Sign in to join rankings</strong><span>Save your points across phones</span></div><button class="btn primary" id="lb-signin-btn" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Sign In</button></div>`;
+
+    if (!liveLbData || !liveLbData.leaderboard) {
+      pod.innerHTML = '';
+      list.innerHTML = statusLine + `<div class="lb-empty">Connect to the internet to load the all-time top points leaderboard.<div style="margin-top:10px"><button class="btn" id="lb-retry-btn" style="min-height:38px">Try Again</button></div></div>`;
+      const sBtn = document.getElementById('lb-signin-btn');
+      if (sBtn) sBtn.addEventListener('click', () => openAuthSheet('login'));
+      const rBtn = document.getElementById('lb-retry-btn');
+      if (rBtn) rBtn.addEventListener('click', () => fetchLiveLeaderboard(true));
+      const rfBtn = document.getElementById('lb-refresh-btn');
+      if (rfBtn) rfBtn.addEventListener('click', () => fetchLiveLeaderboard(true));
+      return;
+    }
+
+    const rows = liveLbData.leaderboard;
+    if (rows.length === 0) {
+      pod.innerHTML = '';
+      list.innerHTML = statusLine + `<div class="lb-empty">No players on the board yet — sign up and be #1!</div>`;
+    } else {
+      const order = rows.length >= 3 ? [rows[1], rows[0], rows[2]] : rows;
+      pod.innerHTML = order.map(p => {
+        const init = (p.displayName[0] || 'R').toUpperCase();
+        return `<div class="podium-slot ${p.rank === 1 ? 'first' : ''}"><div class="podium-rank">#${p.rank}</div><div class="podium-avatar">${escapeHtml(init)}</div><div class="podium-name">${escapeHtml(p.displayName)}</div><div class="podium-score">${p.points.toLocaleString()} pts</div></div>`;
+      }).join('');
+      list.innerHTML = statusLine + rows.map(p => `
+        <div class="lb-row ${p.isMe ? 'me' : ''}">
+          <span class="lb-rank">${p.rank}</span>
+          <span class="lb-name">${escapeHtml(p.displayName)}${p.isMe ? ' (You)' : ''}</span>
+          <span class="lb-score">${p.points.toLocaleString()} pts</span>
+        </div>`).join('');
+    }
+
+    const sBtn = document.getElementById('lb-signin-btn');
+    if (sBtn) sBtn.addEventListener('click', () => openAuthSheet('login'));
+    const rfBtn = document.getElementById('lb-refresh-btn');
+    if (rfBtn) rfBtn.addEventListener('click', () => fetchLiveLeaderboard(true));
+  }
+
+  function openAuthSheet(mode = 'login', pendingEmail = '') {
+    SFX.tap();
+    if (mode === 'verify') {
+      openSheet(`
+        <div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Email Verification</p><h2 class="sheet-title">Enter 6-Digit Code</h2></div><button class="close-btn" data-close>×</button></div>
+        <p class="sheet-copy">We sent a 6-digit code to <strong>${escapeHtml(pendingEmail)}</strong>. Enter it below to verify your account.</p>
+        <div class="auth-msg" id="auth-msg"></div>
+        <div class="field-group"><input class="name-input code-input" id="v-code" maxlength="6" inputmode="numeric" placeholder="000000"></div>
+        <div class="sheet-actions"><button class="btn primary" id="v-submit">Verify Account</button></div>
+        <div style="text-align:center"><button class="text-link" id="v-resend">Resend code</button></div>`);
+      const showMsg = (txt, ok=false) => { const m = document.getElementById('auth-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+      document.getElementById('v-submit').addEventListener('click', async () => {
+        const code = document.getElementById('v-code').value.trim();
+        if (!/^\d{6}$/.test(code)) return showMsg('Please enter the 6-digit code.');
+        const btn = document.getElementById('v-submit'); btn.disabled = true; btn.textContent = 'Checking...';
+        try {
+          const resp = await apiCall({ action:'verify', email:pendingEmail, code });
+          if (!resp.ok) return showMsg(resp.error || 'Wrong code.');
+          saveAuth({ token: resp.token, user: resp.user });
+          applyCloudUser(resp.user);
+          await syncProgress(true);
+          renderAll(); closeSheet(); SFX.complete(100, false);
+          showToast('Account verified & signed in!');
+          fetchLiveLeaderboard(false);
+        } catch (e) { showMsg(e.message || 'Could not reach server.'); }
+        finally { btn.disabled = false; btn.textContent = 'Verify Account'; }
+      });
+      document.getElementById('v-resend').addEventListener('click', async () => {
+        try {
+          const resp = await apiCall({ action:'resendCode', email:pendingEmail, purpose:'signup' });
+          showMsg(resp.message || resp.error || 'Done', Boolean(resp.ok));
+        } catch (e) { showMsg(e.message || 'Could not resend right now.'); }
+      });
+      return;
+    }
+
+    if (mode === 'forgot') {
+      openSheet(`
+        <div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Account Help</p><h2 class="sheet-title">Reset Password</h2></div><button class="close-btn" data-close>×</button></div>
+        <div class="auth-msg" id="auth-msg"></div>
+        <div class="field-group"><label class="field-label">Your Email</label><input class="name-input" id="f-email" type="email" placeholder="you@example.com"></div>
+        <div class="sheet-actions"><button class="btn" id="f-back">Back</button><button class="btn primary" id="f-send">Send Code</button></div>
+        <div id="f-step2" style="display:none;margin-top:12px">
+          <div class="field-group"><label class="field-label">6-Digit Code</label><input class="name-input code-input" id="f-code" maxlength="6" inputmode="numeric" placeholder="000000"></div>
+          <div class="field-group"><label class="field-label">New Password</label><input class="name-input" id="f-pw1" type="password" placeholder="At least 6 characters"></div>
+          <div class="field-group"><label class="field-label">Confirm New Password</label><input class="name-input" id="f-pw2" type="password" placeholder="Repeat new password"></div>
+          <div class="sheet-actions"><button class="btn gold" id="f-confirm">Save New Password</button></div>
+        </div>`);
+      const showMsg = (txt, ok=false) => { const m = document.getElementById('auth-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+      document.getElementById('f-back').addEventListener('click', () => openAuthSheet('login'));
+      document.getElementById('f-send').addEventListener('click', async () => {
+        const email = document.getElementById('f-email').value.trim();
+        try {
+          const resp = await apiCall({ action:'requestReset', email });
+          showMsg(resp.message || resp.error || 'Sent!', Boolean(resp.ok));
+          if (resp.ok) document.getElementById('f-step2').style.display = 'block';
+        } catch (e) { showMsg(e.message || 'Could not reach server.'); }
+      });
+      document.getElementById('f-confirm').addEventListener('click', async () => {
+        const email = document.getElementById('f-email').value.trim();
+        const code = document.getElementById('f-code').value.trim();
+        const p1 = document.getElementById('f-pw1').value, p2 = document.getElementById('f-pw2').value;
+        if (p1 !== p2) return showMsg('Passwords do not match.');
+        try {
+          const resp = await apiCall({ action:'resetPassword', email, code, newPassword: p1 });
+          if (!resp.ok) return showMsg(resp.error || 'Could not reset password.');
+          saveAuth({ token: resp.token, user: resp.user });
+          applyCloudUser(resp.user); renderAll(); closeSheet();
+          showToast('Password updated & signed in!');
+        } catch (e) { showMsg(e.message || 'Could not reach server.'); }
+      });
+      return;
+    }
+
+    const isSignup = mode === 'signup';
+    openSheet(`
+      <div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Your Account</p><h2 class="sheet-title">${isSignup ? 'Create Account' : 'Sign In'}</h2></div><button class="close-btn" data-close>×</button></div>
+      <div class="auth-tabs">
+        <button class="auth-tab ${!isSignup?'active':''}" id="tab-login">Sign In</button>
+        <button class="auth-tab ${isSignup?'active':''}" id="tab-signup">Sign Up</button>
+      </div>
+      <div class="auth-msg" id="auth-msg"></div>
+      ${isSignup ? `
+        <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="a-display" maxlength="24" value="${escapeHtml(state.userName)}" placeholder="Shown on leaderboard"></div>
+        <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="a-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
+        <div class="field-group"><label class="field-label">Email (for 6-digit verification)</label><input class="name-input" id="a-email" type="email" placeholder="you@example.com"></div>
+        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="a-pw1" type="password" placeholder="At least 6 characters"></div>
+        <div class="field-group"><label class="field-label">Confirm Password</label><input class="name-input" id="a-pw2" type="password" placeholder="Repeat password"></div>
+        <div class="sheet-actions"><button class="btn primary" id="a-submit">Create Account</button></div>
+      ` : `
+        <div class="field-group"><label class="field-label">Username or Email</label><input class="name-input" id="a-user" autocapitalize="none" placeholder="Enter username or email"></div>
+        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="a-pw1" type="password" placeholder="Enter password"></div>
+        <div class="sheet-actions"><button class="btn primary" id="a-submit">Sign In</button></div>
+        <div style="text-align:center"><button class="text-link" id="a-forgot">Forgot password?</button></div>
+      `}`);
+
+    const showMsg = (txt, ok=false) => { const m = document.getElementById('auth-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+    document.getElementById('tab-login').addEventListener('click', () => openAuthSheet('login'));
+    document.getElementById('tab-signup').addEventListener('click', () => openAuthSheet('signup'));
+    const fBtn = document.getElementById('a-forgot');
+    if (fBtn) fBtn.addEventListener('click', () => openAuthSheet('forgot'));
+
+    document.getElementById('a-submit').addEventListener('click', async () => {
+      const btn = document.getElementById('a-submit');
+      btn.disabled = true;
+      btn.textContent = isSignup ? 'Creating...' : 'Signing in...';
+      try {
+        if (isSignup) {
+          const displayName = document.getElementById('a-display').value.trim();
+          const username = document.getElementById('a-user').value.trim();
+          const email = document.getElementById('a-email').value.trim();
+          const p1 = document.getElementById('a-pw1').value;
+          const p2 = document.getElementById('a-pw2').value;
+          if (p1 !== p2) { showMsg('Passwords do not match.'); return; }
+          const t = getTotals();
+          const resp = await apiCall({
+            action: 'register', displayName, username, email, password: p1,
+            points: state.points, streak: state.streak,
+            totalAnswered: t.totalAnswered, totalCorrect: t.totalCorrect,
+            completedRounds: t.completedCycles, progress: packCompactProgress()
+          });
+          if (!resp.ok) return showMsg(resp.error || 'Could not sign up.');
+          openAuthSheet('verify', resp.email);
+        } else {
+          const username = document.getElementById('a-user').value.trim();
+          const password = document.getElementById('a-pw1').value;
+          const resp = await apiCall({ action: 'login', username, password });
+          if (resp.needsVerification && resp.email) {
+            openAuthSheet('verify', resp.email);
+            return;
+          }
+          if (!resp.ok) return showMsg(resp.error || 'Invalid login.');
+          saveAuth({ token: resp.token, user: resp.user });
+          applyCloudUser(resp.user);
+          await syncProgress(true);
+          renderAll(); closeSheet(); SFX.complete(100, false);
+          showToast(`Welcome back, ${resp.user.displayName}!`);
+          fetchLiveLeaderboard(false);
+        }
+      } catch (e) {
+        showMsg(e.message || 'Could not reach server.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = isSignup ? 'Create Account' : 'Sign In'; }
+      }
+    });
   }
 
   updatePwaInstallUI();
