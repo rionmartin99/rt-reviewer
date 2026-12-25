@@ -364,6 +364,58 @@
   .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .lb-empty { text-align: center; padding: 18px 10px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
+
+  /* Required Full-Screen Auth Gate (No Guest Mode) */
+  .auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    overflow-y: auto;
+    background:
+      radial-gradient(ellipse at 22% 8%, rgba(128, 48, 255, 0.42) 0%, transparent 48%),
+      radial-gradient(ellipse at 82% 88%, rgba(56, 108, 255, 0.28) 0%, transparent 48%),
+      linear-gradient(180deg, #120842 0%, #090526 55%, #06031a 100%);
+  }
+  .auth-gate.open { display: flex; }
+  .auth-gate-card {
+    width: 100%;
+    max-width: 410px;
+    margin: auto 0;
+    padding: 20px 18px 18px;
+    border-radius: 26px;
+    border: 1.5px solid rgba(178, 138, 255, 0.72);
+    background: linear-gradient(160deg, rgba(39, 21, 110, 0.98) 0%, rgba(12, 8, 46, 0.99) 76%);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 38px rgba(132, 62, 255, 0.36);
+  }
+  .auth-gate-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .auth-gate-brand svg { width: 34px; height: 34px; filter: drop-shadow(0 0 10px rgba(255,211,67,0.45)); }
+  .auth-gate-brand .t { line-height: 1.05; text-align: left; }
+  .auth-gate-brand .t strong { display: block; font-size: 13px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+  .auth-gate-brand .t span { display: block; font-size: 10.5px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .auth-gate-hero {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(168, 130, 255, 0.25);
+    margin-bottom: 14px;
+  }
+  .auth-gate-hero img { width: 66px; height: 66px; flex: 0 0 66px; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
+  .auth-gate-hero strong { display: block; font-size: 14px; font-weight: 900; color: #fff; line-height: 1.2; }
+  .auth-gate-hero span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.32; margin-top: 2px; }
+
 </style>
 </head>
 <body>
@@ -531,6 +583,12 @@
 
 <div class="sheet-backdrop" id="sheet-backdrop" aria-hidden="true"><section class="sheet" role="dialog" aria-modal="true"><div id="sheet-body"></div></section></div>
 <div class="quiz-screen" id="quiz-screen" role="dialog" aria-modal="true" aria-hidden="true"><div class="quiz-shell" id="quiz-shell"></div></div>
+
+<!-- Required Full-Screen Login / Signup Gate (No Guest Mode) -->
+<div class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-label="Account sign in">
+  <div class="auth-gate-card" id="auth-gate-card"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="./questions_bank.js"></script>
@@ -1132,7 +1190,8 @@
       });
       if (resp.authExpired) {
         saveAuth(null);
-        if (!silent) showToast('Please sign in again.');
+        updateAuthGate();
+        showToast('Please sign in again.');
         return;
       }
       if (resp.ok) {
@@ -1361,7 +1420,206 @@
     });
   }
 
+
+  // ===== Required Login Gate (No Guest Mode) =====
+  const authGate = document.getElementById('auth-gate');
+  const authGateCard = document.getElementById('auth-gate-card');
+
+  function isSignedIn() {
+    return Boolean(auth && auth.token && auth.user);
+  }
+
+  function updateAuthGate() {
+    if (isSignedIn()) {
+      authGate.classList.remove('open');
+      authGate.setAttribute('aria-hidden', 'true');
+      if (!backdrop.classList.contains('open') && !quizScreen.classList.contains('open')) {
+        document.body.style.overflow = '';
+      }
+      return;
+    }
+    // Close any open sheets/quizzes if logged out or expired
+    backdrop.classList.remove('open');
+    quizScreen.classList.remove('open');
+    authGate.classList.add('open');
+    authGate.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderAuthGate('login');
+  }
+
+  function renderAuthGate(mode = 'login', pendingEmail = '') {
+    const brandHeader = `
+      <div class="auth-gate-brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="#ffd343" opacity="0.14"/>
+          <path d="M32 32 L17 9.5 A27 27 0 0 0 5 32 Z" fill="#ffd343"/>
+          <path d="M32 32 L47 9.5 A27 27 0 0 1 59 32 Z" fill="#ffd343"/>
+          <path d="M32 32 L44.5 55.8 A27 27 0 0 1 19.5 55.8 Z" fill="#ffd343"/>
+          <circle cx="32" cy="32" r="9.2" fill="#0d0833"/>
+          <circle cx="32" cy="32" r="5.6" fill="#ffd343"/>
+        </svg>
+        <div class="t"><strong>Radiologic Technologist</strong><span>Reviewer</span></div>
+      </div>`;
+
+    if (mode === 'verify') {
+      authGateCard.innerHTML = `
+        ${brandHeader}
+        <div class="auth-gate-hero">
+          <img src="${REACTIONS.idea_bulb}" alt="RT Coach">
+          <div><strong>Verify Your Email</strong><span>Enter the 6-digit code we sent to ${escapeHtml(pendingEmail)}.</span></div>
+        </div>
+        <div class="auth-msg" id="g-msg"></div>
+        <div class="field-group"><input class="name-input code-input" id="gv-code" maxlength="6" inputmode="numeric" placeholder="000000"></div>
+        <div class="sheet-actions"><button class="btn primary" id="gv-submit">Verify &amp; Enter App</button></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <button class="text-link" id="gv-back" style="margin:0">Back to Sign In</button>
+          <button class="text-link" id="gv-resend" style="margin:0">Resend code</button>
+        </div>`;
+      const showMsg = (txt, ok=false) => { const m = document.getElementById('g-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+      document.getElementById('gv-back').addEventListener('click', () => renderAuthGate('login'));
+      document.getElementById('gv-submit').addEventListener('click', async () => {
+        const code = document.getElementById('gv-code').value.trim();
+        if (!/^\d{6}$/.test(code)) return showMsg('Please enter the 6-digit code.');
+        const btn = document.getElementById('gv-submit'); btn.disabled = true; btn.textContent = 'Verifying...';
+        try {
+          const resp = await apiCall({ action:'verify', email:pendingEmail, code });
+          if (!resp.ok) return showMsg(resp.error || 'Wrong code.');
+          saveAuth({ token: resp.token, user: resp.user });
+          applyCloudUser(resp.user);
+          await syncProgress(true);
+          renderAll(); updateAuthGate(); SFX.complete(100, false);
+          showToast(`Welcome, ${resp.user.displayName}!`);
+          fetchLiveLeaderboard(false);
+        } catch (e) { showMsg(e.message || 'Could not reach server.'); }
+        finally { btn.disabled = false; btn.textContent = 'Verify & Enter App'; }
+      });
+      document.getElementById('gv-resend').addEventListener('click', async () => {
+        try {
+          const resp = await apiCall({ action:'resendCode', email:pendingEmail, purpose:'signup' });
+          showMsg(resp.message || resp.error || 'Code sent!', Boolean(resp.ok));
+        } catch (e) { showMsg(e.message || 'Could not resend right now.'); }
+      });
+      return;
+    }
+
+    if (mode === 'forgot') {
+      authGateCard.innerHTML = `
+        ${brandHeader}
+        <div class="auth-gate-hero">
+          <img src="${REACTIONS.glasses_focus}" alt="RT Coach">
+          <div><strong>Reset Password</strong><span>We will email you a 6-digit code to set a new password.</span></div>
+        </div>
+        <div class="auth-msg" id="g-msg"></div>
+        <div class="field-group"><label class="field-label">Email Address</label><input class="name-input" id="gf-email" type="email" placeholder="you@example.com"></div>
+        <div class="sheet-actions"><button class="btn" id="gf-back">Back</button><button class="btn primary" id="gf-send">Send Code</button></div>
+        <div id="gf-step2" style="display:none;margin-top:12px">
+          <div class="field-group"><label class="field-label">6-Digit Code</label><input class="name-input code-input" id="gf-code" maxlength="6" inputmode="numeric" placeholder="000000"></div>
+          <div class="field-group"><label class="field-label">New Password</label><input class="name-input" id="gf-pw1" type="password" placeholder="At least 6 characters"></div>
+          <div class="field-group"><label class="field-label">Confirm New Password</label><input class="name-input" id="gf-pw2" type="password" placeholder="Repeat new password"></div>
+          <div class="sheet-actions"><button class="btn gold" id="gf-confirm">Save &amp; Sign In</button></div>
+        </div>`;
+      const showMsg = (txt, ok=false) => { const m = document.getElementById('g-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+      document.getElementById('gf-back').addEventListener('click', () => renderAuthGate('login'));
+      document.getElementById('gf-send').addEventListener('click', async () => {
+        const email = document.getElementById('gf-email').value.trim();
+        try {
+          const resp = await apiCall({ action:'requestReset', email });
+          showMsg(resp.message || resp.error || 'Sent!', Boolean(resp.ok));
+          if (resp.ok) document.getElementById('gf-step2').style.display = 'block';
+        } catch (e) { showMsg(e.message || 'Could not reach server.'); }
+      });
+      document.getElementById('gf-confirm').addEventListener('click', async () => {
+        const email = document.getElementById('gf-email').value.trim();
+        const code = document.getElementById('gf-code').value.trim();
+        const p1 = document.getElementById('gf-pw1').value, p2 = document.getElementById('gf-pw2').value;
+        if (p1 !== p2) return showMsg('Passwords do not match.');
+        try {
+          const resp = await apiCall({ action:'resetPassword', email, code, newPassword: p1 });
+          if (!resp.ok) return showMsg(resp.error || 'Could not reset password.');
+          saveAuth({ token: resp.token, user: resp.user });
+          applyCloudUser(resp.user); renderAll(); updateAuthGate();
+          showToast('Password updated & signed in!');
+        } catch (e) { showMsg(e.message || 'Could not reach server.'); }
+      });
+      return;
+    }
+
+    const isSignup = mode === 'signup';
+    authGateCard.innerHTML = `
+      ${brandHeader}
+      <div class="auth-gate-hero">
+        <img src="${isSignup ? REACTIONS.wink_thumbs : REACTIONS.wave_hi}" alt="RT Coach">
+        <div>
+          <strong>${isSignup ? 'Create Your Account' : 'Welcome Back!'}</strong>
+          <span>${isSignup ? 'Sign up and verify your email to unlock all 30 subjects.' : 'Sign in to access your subjects, progress, and leaderboard.'}</span>
+        </div>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab ${!isSignup?'active':''}" id="gtab-login">Sign In</button>
+        <button class="auth-tab ${isSignup?'active':''}" id="gtab-signup">Sign Up</button>
+      </div>
+      <div class="auth-msg" id="g-msg"></div>
+      ${isSignup ? `
+        <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="ga-display" maxlength="24" placeholder="Shown on leaderboard"></div>
+        <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="ga-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
+        <div class="field-group"><label class="field-label">Email Address</label><input class="name-input" id="ga-email" type="email" placeholder="you@example.com"></div>
+        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="ga-pw1" type="password" placeholder="At least 6 characters"></div>
+        <div class="field-group"><label class="field-label">Confirm Password</label><input class="name-input" id="ga-pw2" type="password" placeholder="Repeat password"></div>
+        <div class="sheet-actions"><button class="btn primary" id="ga-submit">Create Account</button></div>
+      ` : `
+        <div class="field-group"><label class="field-label">Username or Email</label><input class="name-input" id="ga-user" autocapitalize="none" placeholder="Enter username or email"></div>
+        <div class="field-group"><label class="field-label">Password</label><input class="name-input" id="ga-pw1" type="password" placeholder="Enter password"></div>
+        <div class="sheet-actions"><button class="btn primary" id="ga-submit">Sign In</button></div>
+        <div style="text-align:center"><button class="text-link" id="ga-forgot">Forgot password?</button></div>
+      `}`;
+
+    const showMsg = (txt, ok=false) => { const m = document.getElementById('g-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+    document.getElementById('gtab-login').addEventListener('click', () => { SFX.tap(); renderAuthGate('login'); });
+    document.getElementById('gtab-signup').addEventListener('click', () => { SFX.tap(); renderAuthGate('signup'); });
+    const fBtn = document.getElementById('ga-forgot');
+    if (fBtn) fBtn.addEventListener('click', () => renderAuthGate('forgot'));
+
+    document.getElementById('ga-submit').addEventListener('click', async () => {
+      const btn = document.getElementById('ga-submit');
+      btn.disabled = true;
+      btn.textContent = isSignup ? 'Creating account...' : 'Signing in...';
+      try {
+        if (isSignup) {
+          const displayName = document.getElementById('ga-display').value.trim();
+          const username = document.getElementById('ga-user').value.trim();
+          const email = document.getElementById('ga-email').value.trim();
+          const p1 = document.getElementById('ga-pw1').value;
+          const p2 = document.getElementById('ga-pw2').value;
+          if (!displayName) { showMsg('Please enter your display name.'); return; }
+          if (p1 !== p2) { showMsg('Passwords do not match.'); return; }
+          const resp = await apiCall({ action:'register', displayName, username, email, password:p1 });
+          if (!resp.ok) return showMsg(resp.error || 'Could not create account.');
+          renderAuthGate('verify', resp.email);
+        } else {
+          const username = document.getElementById('ga-user').value.trim();
+          const password = document.getElementById('ga-pw1').value;
+          const resp = await apiCall({ action:'login', username, password });
+          if (resp.needsVerification && resp.email) {
+            renderAuthGate('verify', resp.email);
+            return;
+          }
+          if (!resp.ok) return showMsg(resp.error || 'Invalid username or password.');
+          saveAuth({ token: resp.token, user: resp.user });
+          applyCloudUser(resp.user);
+          renderAll(); updateAuthGate(); SFX.complete(100, false);
+          showToast(`Welcome back, ${resp.user.displayName}!`);
+          fetchLiveLeaderboard(false);
+        }
+      } catch (e) {
+        showMsg(e.message || 'Could not reach server.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = isSignup ? 'Create Account' : 'Sign In'; }
+      }
+    });
+  }
+
   updatePwaInstallUI();
+  updateAuthGate();
   renderAll();
 })();
 </script>
