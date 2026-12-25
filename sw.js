@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rt-reviewer-pwa-v10';
+const CACHE_NAME = 'rt-reviewer-pwa-v11';
 const CORE_ASSETS = [
   './',
   './index.html',

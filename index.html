@@ -454,6 +454,79 @@
   .lock-pill { background: rgba(255,211,67,0.18); border: 1px solid rgba(255,211,67,0.58); color: #ffe88f; }
   .lock-pill svg { width: 10px; height: 10px; }
 
+  /* 3D Accuracy Pie Chart & Coach Insights (My Progress) */
+  .insights-card { position: relative; overflow: hidden; }
+  .insights-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .insights-head strong { font-size: 14.5px; font-weight: 900; color: #fff; }
+  .insights-mode-toggle { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(178,138,255,0.28); }
+  .insights-mode-btn { border: 0; border-radius: 999px; padding: 5px 10px; font-size: 10.5px; font-weight: 800; color: var(--muted); background: transparent; cursor: pointer; }
+  .insights-mode-btn.active { background: linear-gradient(135deg, #8c4bff, #4e6cff); color: #fff; }
+  .pie3d-wrap { width: 100%; display: flex; justify-content: center; margin: 2px 0 8px; }
+  .pie3d-svg { width: 100%; max-width: 330px; height: auto; overflow: visible; filter: drop-shadow(0 16px 24px rgba(0,0,0,0.48)); }
+  .pie3d-slice { cursor: pointer; transition: transform 0.22s ease, opacity 0.2s ease; }
+  .pie3d-detail {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 13px; margin-bottom: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(178,138,255,0.32);
+  }
+  .pie3d-detail-main { min-width: 0; flex: 1; }
+  .pie3d-detail-main strong { display: block; font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pie3d-detail-main span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .pie3d-detail-pct { font-size: 19px; font-weight: 900; color: #ffe88f; flex-shrink: 0; }
+  .pie3d-legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .pie3d-leg-item {
+    display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 10px;
+    border: 1px solid rgba(178,138,255,0.18); background: rgba(255,255,255,0.035);
+    color: #e6e0ff; font-size: 11px; font-weight: 700; cursor: pointer; text-align: left; min-width: 0;
+  }
+  .pie3d-leg-item.active { border-color: rgba(255,211,67,0.78); background: rgba(255,211,67,0.13); color: #fff; }
+  .pie3d-dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
+  .pie3d-leg-lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pie3d-leg-val { font-weight: 900; color: #fff; flex-shrink: 0; }
+  .coach-insight-hero {
+    display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 15px;
+    background: linear-gradient(135deg, rgba(145,76,255,0.22), rgba(56,108,255,0.18));
+    border: 1px solid rgba(178,138,255,0.38); margin-bottom: 11px;
+  }
+  .coach-insight-hero img { width: 62px; height: 62px; flex: 0 0 62px; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.38)); }
+  .coach-insight-hero strong { display: block; font-size: 13.5px; font-weight: 900; color: #ffe88f; line-height: 1.25; }
+  .coach-insight-hero p { margin: 3px 0 0; font-size: 11.5px; color: #e6e1ff; line-height: 1.4; }
+  .insight-block { padding: 10px 11px; border-radius: 13px; background: rgba(255,255,255,0.045); border: 1px solid rgba(178,138,255,0.22); margin-bottom: 8px; }
+  .insight-block.warn { border-color: rgba(255,190,85,0.42); background: rgba(255,190,85,0.075); }
+  .insight-block.good { border-color: rgba(46,232,145,0.38); background: rgba(46,232,145,0.07); }
+  .insight-block-title { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #ffe88f; margin-bottom: 5px; }
+  .insight-block.good .insight-block-title { color: #7dffc0; }
+  .insight-block.warn .insight-block-title { color: #ffd480; }
+  .insight-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+  .insight-row:first-of-type { border-top: 0; padding-top: 2px; }
+  .insight-row-info { flex: 1; min-width: 0; }
+  .insight-row-info strong { display: block; font-size: 12.2px; color: #fff; }
+  .insight-row-info span { display: block; font-size: 10.8px; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+  .insight-study-btn {
+    flex: 0 0 auto; min-height: 29px; padding: 0 10px; border-radius: 9px;
+    border: 1px solid rgba(255,211,67,0.62); background: rgba(255,211,67,0.16);
+    color: #ffe88f; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .insight-tip { margin: 0; padding-left: 16px; font-size: 11.5px; color: #dfd9ff; line-height: 1.55; }
+  .insight-tip li { margin-bottom: 4px; }
+  .insights-lock-wrap { position: relative; border-radius: 16px; overflow: hidden; }
+  .insights-blur { filter: blur(7px) saturate(0.8); opacity: 0.48; pointer-events: none; user-select: none; }
+  .insights-lock-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 18px 16px;
+    background: radial-gradient(circle at 50% 40%, rgba(28,15,82,0.52), rgba(10,6,36,0.88));
+  }
+  .insights-lock-icon {
+    width: 48px; height: 48px; border-radius: 16px; margin-bottom: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(255,211,67,0.28), rgba(145,76,255,0.36));
+    border: 1.5px solid rgba(255,211,67,0.75); color: #ffe88f;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .insights-lock-icon svg { width: 22px; height: 22px; }
+  .insights-lock-overlay strong { font-size: 15px; font-weight: 900; color: #fff; }
+  .insights-lock-overlay p { margin: 6px 0 13px; max-width: 270px; font-size: 12px; color: #ddd7ff; line-height: 1.42; }
+
 </style>
 </head>
 <body>
@@ -583,6 +656,7 @@
         </div>
       </div>
       <div class="metric-grid" id="prog-metrics"></div>
+      <div id="prog-insights-root"></div>
       <div class="panel-card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">All 30 Subjects</div><div id="prog-breakdown"></div></div>
     </section>
 
@@ -934,13 +1008,14 @@
     document.getElementById('prog-overall-pct').textContent = `${t.pct}%`;
     document.getElementById('prog-ring-fill').style.strokeDashoffset = offset.toFixed(2);
     document.getElementById('prog-summary-title').textContent = t.totalAnswered === 0 ? 'Ready to Begin!' : (t.accuracy >= 80 ? 'Strong Momentum!' : 'Keep Building!');
-    document.getElementById('prog-summary-copy').textContent = `${t.totalAnswered.toLocaleString()} answered across 30 BSRT courses (${t.completedCycles} full Full rounds done).`;
+    document.getElementById('prog-summary-copy').textContent = `${t.totalAnswered.toLocaleString()} answered across 30 subjects (${t.completedCycles} full rounds done).`;
     document.getElementById('prog-streak-pill').textContent = `🔥 ${state.streak} Day Streak`;
     document.getElementById('prog-metrics').innerHTML = `
       <div class="metric-box"><strong>6,000</strong><span>Total questions</span></div>
-      <div class="metric-box"><strong>${t.completedCycles}</strong><span>Full Full rounds done</span></div>
+      <div class="metric-box"><strong>${t.completedCycles}</strong><span>Full rounds done</span></div>
       <div class="metric-box"><strong>${t.accuracy === null ? '—' : t.accuracy + '%'}</strong><span>Right answers</span></div>
       <div class="metric-box"><strong>${state.points.toLocaleString()}</strong><span>Points earned</span></div>`;
+    if (typeof renderProgressInsights === 'function') renderProgressInsights(t);
     document.getElementById('prog-breakdown').innerHTML = ALL_IDS.map(cid => {
       const c = CATALOG[cid], d = state.decks[cid], pct = Math.round((d.cursor / d.activeQueue.length) * 100);
       const col = THEME_COLOR[c.cat] || '#55f699';
@@ -1910,6 +1985,332 @@
         if (btn) { btn.disabled = false; btn.textContent = isSignup ? 'Create Account' : 'Sign In'; }
       }
     });
+  }
+
+  // ===== 3D Accuracy Pie Chart & Professional Coach Insights (My Progress) =====
+  let pieMode = 'categories'; // 'categories' | 'strengths'
+  let pieSelectedIdx = 0;
+
+  function shadeHex_(hex, factor) {
+    const h = String(hex || '#7c5cff').replace('#', '');
+    const n = h.length === 3 ? h.split('').map(x => x + x).join('') : h;
+    const r = Math.max(0, Math.min(255, Math.round(parseInt(n.slice(0, 2), 16) * factor)));
+    const g = Math.max(0, Math.min(255, Math.round(parseInt(n.slice(2, 4), 16) * factor)));
+    const b = Math.max(0, Math.min(255, Math.round(parseInt(n.slice(4, 6), 16) * factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function build3DPieSVG_(slices, selectedIdx, interactive = true) {
+    const cx = 160, cy = 96, rx = 112, ry = 58, depth = 30;
+    const total = slices.reduce((s, x) => s + Math.max(0, x.value), 0) || 1;
+    let angle = -Math.PI / 2;
+    const arcs = slices.map((sl, i) => {
+      const span = (Math.max(0, sl.value) / total) * Math.PI * 2;
+      const a0 = angle, a1 = angle + span;
+      angle = a1;
+      const mid = (a0 + a1) / 2;
+      return { ...sl, i, a0, a1, mid, span };
+    }).filter(a => a.span > 0.002);
+
+    const pt = (a, yOff = 0) => [cx + rx * Math.cos(a), cy + ry * Math.sin(a) + yOff];
+    const popOffset = a => {
+      if (!interactive || a.i !== selectedIdx) return { dx: 0, dy: 0 };
+      return { dx: Math.cos(a.mid) * 7, dy: Math.sin(a.mid) * 4 - 6 };
+    };
+
+    // Build curved front-facing side walls in fine segments sorted back-to-front by sin(theta)
+    const wallSegs = [];
+    const STEP = 0.08;
+    arcs.forEach(a => {
+      const { dx, dy } = popOffset(a);
+      const sideCol = shadeHex_(a.color, 0.58);
+      const innerCol = shadeHex_(a.color, 0.48);
+      // Curved outer rim (only front-facing where sin > -0.05)
+      for (let t = a.a0; t < a.a1; t += STEP) {
+        const t2 = Math.min(a.a1, t + STEP + 0.004);
+        const tm = (t + t2) / 2;
+        if (Math.sin(tm) > -0.05) {
+          const [x1, y1] = pt(t, dy);
+          const [x2, y2] = pt(t2, dy);
+          wallSegs.push({
+            z: Math.sin(tm),
+            svg: `<path data-pie-idx="${a.i}" class="pie3d-slice" d="M${(x1+dx).toFixed(1)},${y1.toFixed(1)} L${(x2+dx).toFixed(1)},${y2.toFixed(1)} L${(x2+dx).toFixed(1)},${(y2+depth).toFixed(1)} L${(x1+dx).toFixed(1)},${(y1+depth).toFixed(1)} Z" fill="${sideCol}"/>`
+          });
+        }
+      }
+      // Radial cut faces (visible when a slice is popped or starts/ends near front)
+      if (arcs.length > 1) {
+        [a.a0, a.a1].forEach(ang => {
+          const [px, py] = pt(ang, dy);
+          const midX = cx + dx + Math.cos(ang) * rx * 0.5;
+          const midY = cy + dy + Math.sin(ang) * ry * 0.5;
+          wallSegs.push({
+            z: (midY - cy) / ry - 0.15,
+            svg: `<path data-pie-idx="${a.i}" class="pie3d-slice" d="M${(cx+dx).toFixed(1)},${(cy+dy).toFixed(1)} L${(px+dx).toFixed(1)},${py.toFixed(1)} L${(px+dx).toFixed(1)},${(py+depth).toFixed(1)} L${(cx+dx).toFixed(1)},${(cy+dy+depth).toFixed(1)} Z" fill="${innerCol}" opacity="0.92"/>`
+          });
+        });
+      }
+    });
+    wallSegs.sort((u, v) => u.z - v.z);
+
+    // Top glossy elliptic wedges
+    const defs = arcs.map(a => `
+      <linearGradient id="p3g_${a.i}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${shadeHex_(a.color, 1.24)}"/>
+        <stop offset="55%" stop-color="${a.color}"/>
+        <stop offset="100%" stop-color="${shadeHex_(a.color, 0.8)}"/>
+      </linearGradient>`).join('');
+
+    const tops = arcs.map(a => {
+      const { dx, dy } = popOffset(a);
+      if (a.span >= Math.PI * 1.999) {
+        return `<ellipse data-pie-idx="${a.i}" class="pie3d-slice" cx="${(cx+dx).toFixed(1)}" cy="${(cy+dy).toFixed(1)}" rx="${rx}" ry="${ry}" fill="url(#p3g_${a.i})" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>`;
+      }
+      const [x1, y1] = pt(a.a0, dy);
+      const [x2, y2] = pt(a.a1, dy);
+      const large = a.span > Math.PI ? 1 : 0;
+      const stroke = (interactive && a.i === selectedIdx) ? '#fff7c2' : 'rgba(255,255,255,0.34)';
+      const sw = (interactive && a.i === selectedIdx) ? 1.8 : 1;
+      const dPath = `M${(cx+dx).toFixed(1)},${(cy+dy).toFixed(1)} L${(x1+dx).toFixed(1)},${y1.toFixed(1)} A${rx},${ry} 0 ${large} 1 ${(x2+dx).toFixed(1)},${y2.toFixed(1)} Z`;
+      // Tiny percentage label on bigger slices
+      let label = '';
+      if (a.span > 0.42) {
+        const lx = cx + dx + Math.cos(a.mid) * rx * 0.62;
+        const ly = cy + dy + Math.sin(a.mid) * ry * 0.62;
+        const pctShare = Math.round((a.value / total) * 100);
+        label = `<text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff" style="pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,0.65)">${pctShare}%</text>`;
+      }
+      return `<path data-pie-idx="${a.i}" class="pie3d-slice" d="${dPath}" fill="url(#p3g_${a.i})" stroke="${stroke}" stroke-width="${sw}"/>${label}`;
+    }).join('');
+
+    return `
+      <svg class="pie3d-svg" viewBox="0 0 320 202" role="img" aria-label="3D Accuracy Breakdown Chart">
+        <defs>${defs}
+          <radialGradient id="p3_shadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(0,0,0,0.45)"/>
+            <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="${cx}" cy="${cy + depth + 22}" rx="${rx + 8}" ry="${ry * 0.62}" fill="url(#p3_shadow)"/>
+        ${wallSegs.map(w => w.svg).join('')}
+        ${tops}
+      </svg>`;
+  }
+
+  function renderProgressInsights(t) {
+    const root = document.getElementById('prog-insights-root');
+    if (!root) return;
+
+    // Locked state: show blurred 3D preview + unlock CTA
+    if (!isUnlocked()) {
+      const sampleSlices = [
+        { label: 'Strong', value: 42, color: '#2ee891' },
+        { label: 'Developing', value: 28, color: '#58b4ff' },
+        { label: 'Needs Focus', value: 18, color: '#ffbe55' },
+        { label: 'Unstarted', value: 12, color: '#9b5cff' }
+      ];
+      root.innerHTML = `
+        <div class="panel-card insights-card" style="padding:0">
+          <div class="insights-lock-wrap">
+            <div class="insights-blur" style="padding:14px">
+              <div class="insights-head"><strong>3D Performance Chart &amp; Coach Insights</strong></div>
+              <div class="pie3d-wrap">${build3DPieSVG_(sampleSlices, -1, false)}</div>
+              <div class="insight-block"><div class="insight-block-title">Priority Focus Areas</div><div class="insight-row"><div class="insight-row-info"><strong>Personalized study coaching</strong><span>Exact strengths, weak areas, and a custom review plan.</span></div></div></div>
+            </div>
+            <div class="insights-lock-overlay">
+              <div class="insights-lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+              <strong>3D Accuracy Chart &amp; RT Coach Insights</strong>
+              <p>Unlock a 3D breakdown of your accuracy per subject plus personalized study coaching to boost your weak areas.</p>
+              <button class="btn gold" id="insights-unlock-btn" style="min-height:40px;padding:0 18px">Enter Access Code</button>
+            </div>
+          </div>
+        </div>`;
+      const ub = document.getElementById('insights-unlock-btn');
+      if (ub) ub.addEventListener('click', () => openUnlockSheet('3D Chart & Coach Insights'));
+      return;
+    }
+
+    // Gather per-subject & per-category performance metrics
+    const subjStats = ALL_IDS.map(id => {
+      const c = CATALOG[id], d = state.decks[id];
+      const ans = d.totalAnswered || 0, cor = d.totalCorrect || 0;
+      const acc = ans > 0 ? Math.round((cor / ans) * 100) : null;
+      return { id, title: c.title, cat: c.cat, badge: c.badge, ans, cor, acc, completed: d.completedSessions || 0 };
+    });
+    const practiced = subjStats.filter(s => s.ans > 0);
+    const unstarted = subjStats.filter(s => s.ans === 0);
+
+    const catStats = CATEGORIES.map(cat => {
+      const items = subjStats.filter(s => s.cat === cat.id);
+      const ans = items.reduce((a, x) => a + x.ans, 0);
+      const cor = items.reduce((a, x) => a + x.cor, 0);
+      const acc = ans > 0 ? Math.round((cor / ans) * 100) : null;
+      const weakest = items.filter(x => x.ans > 0).sort((a, b) => a.acc - b.acc)[0] || items[0];
+      return { id: cat.id, label: cat.short, title: cat.title, color: cat.color, ans, cor, acc, weakestId: weakest ? weakest.id : null, count: items.length, startedCount: items.filter(x => x.ans > 0).length };
+    });
+
+    // Build slices for active mode
+    let slices = [];
+    const hasData = practiced.length > 0;
+    if (!hasData) {
+      slices = [
+        { label: 'Ready to Start', title: 'No answers yet', value: 1, color: '#7c5cff', sub: 'Complete a Quick 10 set in any subject to fill your 3D chart!', pctText: '—', actionId: 'anatomy' }
+      ];
+    } else if (pieMode === 'categories') {
+      const activeCats = catStats.filter(c => c.ans > 0);
+      slices = activeCats.map(c => ({
+        label: c.label,
+        title: c.title,
+        value: Math.max(1, c.acc), // weighted by accuracy per category
+        color: c.color,
+        sub: `${c.cor}/${c.ans} right · ${c.startedCount}/${c.count} subjects tried`,
+        pctText: `${c.acc}%`,
+        actionId: c.weakestId
+      }));
+    } else {
+      const strong = practiced.filter(s => s.acc >= 80);
+      const dev = practiced.filter(s => s.acc >= 60 && s.acc < 80);
+      const weak = practiced.filter(s => s.acc < 60);
+      slices = [
+        { label: 'Strong (80%+)', title: 'Strong Subjects (80% & up)', value: strong.length, color: '#2ee891', sub: strong.length ? strong.slice(0, 3).map(x => x.title).join(', ') + (strong.length > 3 ? ` +${strong.length - 3}` : '') : 'Keep practicing to hit 80%+', pctText: `${strong.length} subj`, actionId: strong[0] ? strong[0].id : null },
+        { label: 'Growing (60–79%)', title: 'Growing Subjects (60–79%)', value: dev.length, color: '#58b4ff', sub: dev.length ? dev.slice(0, 3).map(x => x.title).join(', ') + (dev.length > 3 ? ` +${dev.length - 3}` : '') : 'None in this range yet', pctText: `${dev.length} subj`, actionId: dev[0] ? dev[0].id : null },
+        { label: 'Needs Focus (<60%)', title: 'Needs Extra Attention (<60%)', value: weak.length, color: '#ff6b86', sub: weak.length ? weak.slice(0, 3).map(x => x.title).join(', ') + (weak.length > 3 ? ` +${weak.length - 3}` : '') : 'Great — no subjects below 60%!', pctText: `${weak.length} subj`, actionId: weak[0] ? weak[0].id : null },
+        { label: 'Not Started', title: 'Subjects Not Tried Yet', value: unstarted.length, color: '#9b5cff', sub: `${unstarted.length} subjects waiting for your first round`, pctText: `${unstarted.length} subj`, actionId: unstarted[0] ? unstarted[0].id : null }
+      ].filter(x => x.value > 0);
+    }
+
+    if (pieSelectedIdx >= slices.length || pieSelectedIdx < 0) pieSelectedIdx = 0;
+    const sel = slices[pieSelectedIdx];
+
+    // Professional RT Coach Insight Analysis
+    const sortedWeak = [...practiced].sort((a, b) => (a.acc - b.acc) || (b.ans - a.ans));
+    const sortedStrong = [...practiced].filter(s => s.acc >= 75).sort((a, b) => (b.acc - a.acc) || (b.ans - a.ans));
+    const priorityWeak = sortedWeak.filter(s => s.acc < 80).slice(0, 3);
+    const topStrong = sortedStrong.slice(0, 3);
+    const lowSampleCount = practiced.filter(s => s.ans < 10).length;
+    const startedCats = catStats.filter(c => c.startedCount > 0).length;
+    const unstartedCats = catStats.filter(c => c.startedCount === 0);
+
+    let coachMood = 'tablet_smile', coachTitle = 'Ready for Your Baseline Review', coachSummary = 'Answer at least 10 questions across 2–3 subjects so I can spot your real strengths and weak spots accurately.';
+    if (hasData) {
+      const ov = t.accuracy || 0;
+      if (ov >= 85 && startedCats >= 6) {
+        coachMood = 'cheer_fists';
+        coachTitle = 'Board-Ready Pace — Keep It Sharp!';
+        coachSummary = `With ${ov}% overall accuracy across ${startedCats}/10 categories, you are performing strongly. Shift from cramming to mixed timed rounds and quick maintenance reviews.`;
+      } else if (ov >= 75) {
+        coachMood = 'glasses_focus';
+        coachTitle = 'Strong Progress — Close the Remaining Gaps';
+        coachSummary = `You're averaging ${ov}% right now. Lock down consistency in your lowest subjects below and widen your coverage across all 10 categories to build exam-day confidence.`;
+      } else if (ov >= 60) {
+        coachMood = 'idea_bulb';
+        coachTitle = 'Solid Base — Focus on Weak Foundations';
+        coachSummary = `At ${ov}% accuracy, you understand the core ideas but lose points on tricky details. Slow down after each wrong answer, read the short explanation, and re-drill weak areas in Quick 10 sets.`;
+      } else {
+        coachMood = 'worried';
+        coachTitle = 'Reset & Rebuild One Subject at a Time';
+        coachSummary = `Don't get discouraged by ${ov}% — every miss right now is a lesson before the real exam. Pick just 1–2 subjects per day, study the explanations carefully, and aim for 70%+ before moving on.`;
+      }
+    }
+
+    const studyTips = [];
+    if (!hasData) {
+      studyTips.push('Start with a <strong>Quick 10</strong> in <em>Anatomy &amp; Physiology</em>, <em>Radiation Safety</em>, and <em>Positioning &amp; Views</em> to set your baseline.');
+      studyTips.push('Always read the explanation right after every miss — that is where most long-term recall happens.');
+    } else {
+      if (priorityWeak.length > 0) {
+        studyTips.push(`<strong>60% of your study time:</strong> Drill <em>${escapeHtml(priorityWeak[0].title)}</em> (${priorityWeak[0].acc}%) using short <strong>Quick 10 / Set 25</strong> rounds and review every explanation.`);
+      } else {
+        studyTips.push('<strong>60% of your study time:</strong> Take <strong>Half 50</strong> or <strong>Full 100</strong> rounds to build exam stamina and speed.');
+      }
+      if (unstartedCats.length > 0) {
+        studyTips.push(`<strong>25% of your study time:</strong> Open new areas you haven't touched yet — start with <em>${escapeHtml(unstartedCats.slice(0, 2).map(c => c.title).join(' & '))}</em>.`);
+      } else {
+        studyTips.push('<strong>25% of your study time:</strong> Rotate across all 10 categories so older topics stay fresh in your memory.');
+      }
+      studyTips.push('<strong>15% of your study time:</strong> Lightly revisit your strongest subjects once a week to keep those high scores locked in.');
+      if (lowSampleCount > 0) {
+        studyTips.push(`<strong>Note:</strong> ${lowSampleCount} practiced ${lowSampleCount === 1 ? 'subject has' : 'subjects have'} fewer than 10 answers — answer at least 15–20 questions there for a reliable score.`);
+      }
+    }
+
+    root.innerHTML = `
+      <div class="panel-card insights-card">
+        <div class="insights-head">
+          <strong>3D Accuracy Breakdown</strong>
+          <div class="insights-mode-toggle">
+            <button class="insights-mode-btn ${pieMode==='categories'?'active':''}" data-pmode="categories">By Category</button>
+            <button class="insights-mode-btn ${pieMode==='strengths'?'active':''}" data-pmode="strengths">By Level</button>
+          </div>
+        </div>
+        <div class="pie3d-wrap">${build3DPieSVG_(slices, pieSelectedIdx, true)}</div>
+        <div class="pie3d-detail">
+          <div class="pie3d-detail-main">
+            <strong>${escapeHtml(sel.title)}</strong>
+            <span>${escapeHtml(sel.sub)}</span>
+          </div>
+          <div class="pie3d-detail-pct">${escapeHtml(sel.pctText)}</div>
+        </div>
+        <div class="pie3d-legend">
+          ${slices.map((sl, i) => `
+            <button class="pie3d-leg-item ${i===pieSelectedIdx?'active':''}" data-pie-idx="${i}">
+              <span class="pie3d-dot" style="background:${sl.color}"></span>
+              <span class="pie3d-leg-lbl">${escapeHtml(sl.label)}</span>
+              <span class="pie3d-leg-val">${escapeHtml(sl.pctText)}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="insights-head" style="margin-bottom:8px"><strong>RT Coach Professional Insights</strong></div>
+        <div class="coach-insight-hero">
+          <img src="${REACTIONS[coachMood] || REACTIONS.tablet_smile}" alt="RT Coach">
+          <div>
+            <strong>${escapeHtml(coachTitle)}</strong>
+            <p>${escapeHtml(coachSummary)}</p>
+          </div>
+        </div>
+
+        ${priorityWeak.length ? `
+          <div class="insight-block warn">
+            <div class="insight-block-title">Needs Your Attention</div>
+            ${priorityWeak.map(s => `
+              <div class="insight-row">
+                <div class="insight-row-info">
+                  <strong>${escapeHtml(s.title)} — ${s.acc}%</strong>
+                  <span>${s.cor}/${s.ans} right${s.ans < 10 ? ' (early score — do 10+ more)' : s.acc < 60 ? ' · Review basics with Quick 10 sets' : ' · Close to strong! Focus on missed tips'}</span>
+                </div>
+                <button class="insight-study-btn" data-study-subj="${s.id}">Study</button>
+              </div>`).join('')}
+          </div>` : ''}
+
+        ${topStrong.length ? `
+          <div class="insight-block good">
+            <div class="insight-block-title">Your Strongest Areas</div>
+            ${topStrong.map(s => `
+              <div class="insight-row">
+                <div class="insight-row-info">
+                  <strong>${escapeHtml(s.title)} — ${s.acc}%</strong>
+                  <span>${s.cor}/${s.ans} right · Keep sharp with weekly refreshers</span>
+                </div>
+              </div>`).join('')}
+          </div>` : ''}
+
+        <div class="insight-block">
+          <div class="insight-block-title">Recommended Study Plan</div>
+          <ul class="insight-tip">${studyTips.map(tip => `<li>${tip}</li>`).join('')}</ul>
+        </div>
+      </div>`;
+
+    root.querySelectorAll('[data-pmode]').forEach(btn => btn.addEventListener('click', () => {
+      SFX.tap(); pieMode = btn.dataset.pmode; pieSelectedIdx = 0; renderProgressInsights(t);
+    }));
+    root.querySelectorAll('[data-pie-idx]').forEach(el => el.addEventListener('click', () => {
+      SFX.tap(); pieSelectedIdx = Number(el.dataset.pieIdx) || 0; renderProgressInsights(t);
+    }));
+    root.querySelectorAll('[data-study-subj]').forEach(btn => btn.addEventListener('click', () => {
+      SFX.start(); launchFullScreenQuiz(btn.dataset.studySubj, Math.min(25, state.sliceSize));
+    }));
   }
 
   // ===== Unlock Full Access (Single-Use Admin Code) =====
