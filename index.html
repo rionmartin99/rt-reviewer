@@ -790,11 +790,9 @@
     ALL_IDS.forEach(cid => { decks[cid] = freshDeck(CATALOG[cid].count); });
     return {
       userName: 'Rion', streak: 1, points: 0, sliceSize: 10, sound: true, reminders: true,
+      reminderTime: '19:00', emailReminders: true, lastStudyDate: '', lastPushDate: '',
       lastResult: null, lastSubjectId: 'anatomy', activeFilter: 'all', decks,
-      unreadNotifs: [
-        { id: 'n1', title: 'All 30 Subjects Ready!', body: '6,000 practice questions are built right into the app for smooth offline study.' },
-        { id: 'n2', title: 'Fresh Sets Every 100 Questions', body: 'Echoed stem words were trimmed from correct options so every question is fair & sharp.' }
-      ],
+      unreadNotifs: [],
       readNotifIds: []
     };
   }
@@ -1001,7 +999,8 @@
     document.getElementById('banner-sub').textContent = dyn.botSub;
     setMascot('about-coach-img', 'wave_hi', false);
 
-    const unreadCount = state.unreadNotifs.filter(n => !state.readNotifIds.includes(n.id)).length;
+    const dynNotifs = typeof buildDynamicNotifs === 'function' ? buildDynamicNotifs() : [];
+    const unreadCount = dynNotifs.filter(n => !state.readNotifIds.includes(n.id)).length;
     document.getElementById('notify-dot').classList.toggle('hidden', unreadCount === 0);
 
     document.getElementById('home-overall-pct').textContent = `${t.pct}%`;
@@ -1209,6 +1208,7 @@
     function renderSummary() {
       const pct = Math.round((sliceCorrect / sliceCount) * 100);
       if (pct > deck.bestAccuracy) deck.bestAccuracy = pct;
+      state.lastStudyDate = localTodayStr_();
       state.lastResult = { subject: course.title, pct, rolledOver: rolledOverNow, ts: Date.now() };
       saveState(); SFX.complete(pct, rolledOverNow);
       const mood = rolledOverNow || pct >= 85 ? 'cheer_fists' : (pct >= 65 ? 'wink_thumbs' : 'worried');
@@ -1236,21 +1236,164 @@
     renderStep();
   }
 
+  // ===== Dynamic Smart Reminders & Phone Notifications =====
+  function localTodayStr_() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function daysSince_(ymd) {
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+    const [y,m,d] = ymd.split('-').map(Number);
+    const prev = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((today - prev) / 86400000);
+  }
+  function buildDynamicNotifs() {
+    const today = localTodayStr_();
+    const list = [];
+    const accessible = ALL_IDS.filter(id => !isSubjectLocked(id));
+    const totalAns = ALL_IDS.reduce((a, id) => a + (state.decks[id].totalAnswered || 0), 0);
+    const gap = daysSince_(state.lastStudyDate);
+
+    // 1. Daily streak / comeback reminder
+    if (state.reminders !== false) {
+      if (totalAns === 0) {
+        list.push({ id: `start_${today}`, title: 'Start Your First Review!', body: 'Try a Quick 10 set today — it only takes a few minutes to get rolling.', actionId: 'anatomy', actionLabel: 'Start' });
+      } else if (gap === null || gap >= 2) {
+        list.push({ id: `back_${today}`, title: 'Ready for a Comeback?', body: gap >= 2 ? `It has been ${gap} days since your last session. An easy Quick 10 gets your habit back!` : 'Keep your daily momentum going with a quick review today.', actionId: state.lastSubjectId && !isSubjectLocked(state.lastSubjectId) ? state.lastSubjectId : 'anatomy', actionLabel: 'Quick 10' });
+      } else if (state.lastStudyDate !== today) {
+        list.push({ id: `streak_${today}`, title: `Keep Your ${state.streak}-Day Streak Alive!`, body: 'Finish one Quick 10 set today so your study streak keeps growing.', actionId: state.lastSubjectId && !isSubjectLocked(state.lastSubjectId) ? state.lastSubjectId : 'anatomy', actionLabel: 'Study Now' });
+      } else {
+        list.push({ id: `done_${today}`, title: 'Daily Review Complete ✓', body: `Awesome work today! Come back tomorrow to grow your ${state.streak}-day streak.`, actionId: null, actionLabel: '' });
+      }
+    }
+
+    // 2. Resume unfinished round
+    const inProg = accessible.find(id => state.decks[id].cursor > 0 && state.decks[id].cursor < 100);
+    if (inProg) {
+      const c = CATALOG[inProg], d = state.decks[inProg];
+      list.push({ id: `res_${inProg}_${d.sessionNum}_${Math.floor(d.cursor/10)}`, title: `Finish ${c.title} (${d.cursor}/100)`, body: `You still have ${100 - d.cursor} questions left in Round ${d.sessionNum}.`, actionId: inProg, actionLabel: 'Resume' });
+    }
+
+    // 3. Weak spot focus nudge
+    const weak = accessible
+      .map(id => {
+        const d = state.decks[id];
+        const acc = d.totalAnswered > 0 ? Math.round((d.totalCorrect / d.totalAnswered) * 100) : null;
+        return { id, acc, ans: d.totalAnswered || 0 };
+      })
+      .filter(x => x.ans >= 5 && x.acc !== null && x.acc < 75)
+      .sort((a, b) => a.acc - b.acc)[0];
+    if (weak) {
+      const c = CATALOG[weak.id];
+      list.push({ id: `weak_${weak.id}_${today}`, title: `Boost ${c.title} (${weak.acc}%)`, body: 'A quick 10-question practice with explanations can raise this score fast.', actionId: weak.id, actionLabel: 'Practice' });
+    }
+
+    // 4. Explore unstarted subject
+    const unstarted = accessible.find(id => (state.decks[id].totalAnswered || 0) === 0);
+    if (unstarted && totalAns > 0) {
+      const c = CATALOG[unstarted];
+      list.push({ id: `new_${unstarted}`, title: `Try ${c.title}`, body: 'You have not tried this subject yet — explore it to broaden your review.', actionId: unstarted, actionLabel: 'Open' });
+    }
+
+    // 5. Latest milestone
+    if (state.lastResult && state.lastResult.rolledOver) {
+      list.push({ id: `ro_${state.lastResult.ts}`, title: '100 Fresh Questions Ready!', body: `You finished a full round in ${state.lastResult.subject} — a new mixed set is waiting.`, actionId: null, actionLabel: '' });
+    }
+    return list.slice(0, 5);
+  }
+
+  async function fireDeviceNotification(title, body) {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, {
+            body,
+            icon: './icons/icon-192.png',
+            badge: './icons/favicon-32.png',
+            tag: 'rt-study-reminder',
+            renotify: true
+          });
+          return true;
+        }
+      }
+      new Notification(title, { body, icon: './icons/icon-192.png' });
+      return true;
+    } catch { return false; }
+  }
+
+  async function maybeSendDailyReminderPopup() {
+    if (!state.reminders || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const today = localTodayStr_();
+    if (state.lastStudyDate === today || state.lastPushDate === today) return;
+    const now = new Date();
+    const curHM = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const targetHM = /^\d{2}:\d{2}$/.test(state.reminderTime || '') ? state.reminderTime : '19:00';
+    if (curHM < targetHM) return;
+    state.lastPushDate = today;
+    saveState();
+    const msg = state.streak > 1
+      ? `Take 5 minutes for a Quick 10 to keep your ${state.streak}-day streak alive!`
+      : 'Ready for a quick practice set? Your RT Coach is waiting!';
+    await fireDeviceNotification('RT Reviewer — Time to Review!', msg);
+  }
+
   // Notifications & Settings
   document.getElementById('btn-notify').addEventListener('click', () => {
     SFX.tap();
-    const items = state.unreadNotifs.map(n => `<div class="notif-item ${!state.readNotifIds.includes(n.id)?'unread':''}"><span class="notif-dot"></span><div><strong>${escapeHtml(n.title)}</strong><p>${escapeHtml(n.body)}</p></div></div>`).join('');
-    openSheet(`<div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Updates</p><h2 class="sheet-title">Notifications</h2></div><button class="close-btn" data-close>×</button></div>${items}<div class="sheet-actions"><button class="btn" data-close>Close</button><button class="btn primary" id="mark-all-read">Mark All Read</button></div>`);
-    document.getElementById('mark-all-read').addEventListener('click', () => { SFX.notify(); state.readNotifIds = state.unreadNotifs.map(n=>n.id); saveState(); renderAll(); closeSheet(); showToast('All notifications marked as read'); });
+    const notifs = buildDynamicNotifs();
+    const items = notifs.length
+      ? notifs.map(n => `
+          <div class="notif-item ${!state.readNotifIds.includes(n.id)?'unread':''}" style="align-items:center">
+            <span class="notif-dot"></span>
+            <div style="flex:1;min-width:0"><strong>${escapeHtml(n.title)}</strong><p>${escapeHtml(n.body)}</p></div>
+            ${n.actionId ? `<button class="insight-study-btn" data-notif-go="${n.actionId}">${escapeHtml(n.actionLabel||'Go')}</button>` : ''}
+          </div>`).join('')
+      : `<div class="lb-empty">You're all caught up! Turn on Study Reminders in Settings for daily nudges.</div>`;
+    const permText = typeof Notification === 'undefined'
+      ? ''
+      : (Notification.permission === 'granted'
+          ? `<p style="margin:6px 0 8px;font-size:11px;color:#8dffca;text-align:center">✓ Phone alerts enabled · daily at ${escapeHtml(state.reminderTime || '19:00')}</p>`
+          : (Notification.permission === 'denied'
+              ? `<p style="margin:6px 0 8px;font-size:11px;color:#ffbe55;text-align:center">Phone alerts blocked in browser settings.</p>`
+              : `<div style="margin:6px 0 10px"><button class="btn gold" id="notif-enable-push" style="width:100%;min-height:38px;font-size:12px">🔔 Turn On Phone Alert Popups</button></div>`));
+    openSheet(`<div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Smart Reminders</p><h2 class="sheet-title">Notifications</h2></div><button class="close-btn" data-close>×</button></div>${permText}${items}<div class="sheet-actions"><button class="btn" data-close>Close</button><button class="btn primary" id="mark-all-read">Mark All Read</button></div>`);
+    const enBtn = document.getElementById('notif-enable-push');
+    if (enBtn) enBtn.addEventListener('click', async () => {
+      const p = await Notification.requestPermission().catch(() => 'denied');
+      if (p === 'granted') {
+        state.reminders = true; saveState();
+        await fireDeviceNotification('RT Reviewer Reminders On!', `We'll remind you to practice around ${state.reminderTime || '19:00'}.`);
+        closeSheet(); showToast('Phone alerts enabled!');
+      } else showToast('Alerts not allowed in this browser.');
+    });
+    sheetBody.querySelectorAll('[data-notif-go]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.notifGo; closeSheet(); SFX.start(); launchFullScreenQuiz(id, Math.min(10, state.sliceSize));
+    }));
+    document.getElementById('mark-all-read').addEventListener('click', () => {
+      SFX.notify();
+      const ids = notifs.map(n => n.id);
+      state.readNotifIds = Array.from(new Set([...(state.readNotifIds || []), ...ids])).slice(-40);
+      saveState(); renderAll(); closeSheet(); showToast('All notifications marked as read');
+    });
   });
 
   function openSettingsSheet() {
     SFX.tap();
+    const canNotify = typeof Notification !== 'undefined';
+    const perm = canNotify ? Notification.permission : 'unsupported';
+    const pushBtnLabel = perm === 'granted' ? 'Test Alert' : (perm === 'denied' ? 'Blocked' : 'Allow');
     openSheet(`
       <div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Preferences</p><h2 class="sheet-title">Settings</h2></div><button class="close-btn" data-close>×</button></div>
       <div class="setting-row" style="display:block"><strong>Display Name</strong><span>Shown in RT Coach greeting and leaderboard.</span><input class="name-input" id="input-username" maxlength="24" value="${escapeHtml(state.userName)}"></div>
       <div class="setting-row"><div><strong>Sound Feedback</strong><span>Fun sounds for taps, right and wrong answers</span></div><button class="toggle ${state.sound?'on':''}" id="toggle-sound"></button></div>
-      <div class="setting-row"><div><strong>Study Reminders</strong><span>Keep daily streak nudges enabled</span></div><button class="toggle ${state.reminders?'on':''}" id="toggle-reminders"></button></div>
+      <div class="setting-row"><div><strong>Study Reminders</strong><span>Smart daily nudges inside the app</span></div><button class="toggle ${state.reminders?'on':''}" id="toggle-reminders"></button></div>
+      <div class="setting-row"><div><strong>Reminder Time</strong><span>Preferred daily study hour</span></div><input type="time" id="input-rem-time" value="${escapeHtml(state.reminderTime||'19:00')}" style="padding:6px 8px;border-radius:10px;border:1.4px solid rgba(166,132,255,0.45);background:rgba(11,7,45,0.88);color:#fff;font-size:12.5px;font-weight:700"></div>
+      <div class="setting-row"><div><strong>Phone Alert Popups</strong><span>${perm==='granted'?'Enabled on this device':(perm==='denied'?'Blocked in browser settings':(canNotify?'Show reminder popup alerts':'Not supported in this browser'))}</span></div><button class="btn ${perm==='granted'?'':'gold'}" id="btn-push-perm" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px" ${(!canNotify||perm==='denied')?'disabled':''}>${pushBtnLabel}</button></div>
+      <div class="setting-row"><div><strong>Daily Email Reminder</strong><span>Email nudge if you haven't studied today</span></div><button class="toggle ${state.emailReminders!==false?'on':''}" id="toggle-email-rem"></button></div>
       <div class="setting-row"><div><strong>Reset All Progress</strong><span>Reset all scores and mix questions again</span></div><button class="btn danger" id="btn-reset-confirm" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Reset</button></div>
       <div class="setting-row"><div><strong>Full Access</strong><span id="settings-plan-note">Free Tier: 10 subjects</span></div><button class="btn gold" id="btn-settings-unlock" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Enter Code</button></div>
       <div class="setting-row"><div><strong>Install App</strong><span>Add to Home Screen for offline study</span></div><button class="btn" id="btn-settings-install" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Install</button></div>
@@ -1262,6 +1405,21 @@
     if (planNote && planBtn) { if (isUnlocked()) { planNote.textContent = '✓ All 30 subjects unlocked'; planBtn.style.display = 'none'; } else { planBtn.addEventListener('click', () => { closeSheet(); openUnlockSheet(); }); } }
     const sInstBtn = document.getElementById('btn-settings-install');
     if (sInstBtn) { if (isStandalone) { sInstBtn.textContent = 'Installed'; sInstBtn.disabled = true; } else sInstBtn.addEventListener('click', () => { closeSheet(); triggerInstallFlow(); }); }
+    const pushBtn = document.getElementById('btn-push-perm');
+    if (pushBtn && canNotify && perm !== 'denied') pushBtn.addEventListener('click', async () => {
+      if (Notification.permission === 'granted') {
+        await fireDeviceNotification('RT Reviewer Test Alert', 'Your study reminders are working!');
+        showToast('Test alert sent!');
+        return;
+      }
+      const p = await Notification.requestPermission().catch(() => 'denied');
+      if (p === 'granted') {
+        state.reminders = true; saveState();
+        pushBtn.textContent = 'Test Alert'; pushBtn.classList.remove('gold');
+        await fireDeviceNotification('RT Reviewer Reminders On!', `We'll nudge you around ${state.reminderTime || '19:00'}.`);
+        showToast('Phone alerts enabled!');
+      } else { pushBtn.textContent = 'Blocked'; pushBtn.disabled = true; showToast('Alerts not allowed.'); }
+    });
     const signOutBtn = document.getElementById('btn-signout');
     if (signOutBtn) signOutBtn.addEventListener('click', async () => {
       const tok = auth && auth.token;
@@ -1272,14 +1430,21 @@
       if (tok) apiCall({ action:'logout', token: tok }).catch(() => {});
       showToast('Signed out.');
     });
-    const sb = document.getElementById('toggle-sound'), rb = document.getElementById('toggle-reminders');
+    const sb = document.getElementById('toggle-sound'), rb = document.getElementById('toggle-reminders'), eb = document.getElementById('toggle-email-rem');
     sb.addEventListener('click', () => { state.sound = !state.sound; sb.classList.toggle('on', state.sound); saveState(); if (state.sound) SFX.toggle(true); });
-    rb.addEventListener('click', () => { state.reminders = !state.reminders; rb.classList.toggle('on', state.reminders); saveState(); SFX.toggle(state.reminders); });
+    rb.addEventListener('click', () => { state.reminders = !state.reminders; rb.classList.toggle('on', state.reminders); saveState(); renderAll(); SFX.toggle(state.reminders); });
+    eb.addEventListener('click', () => { state.emailReminders = !(state.emailReminders !== false); eb.classList.toggle('on', state.emailReminders); saveState(); setDirtySync(true); SFX.toggle(state.emailReminders); });
     document.getElementById('btn-reset-confirm').addEventListener('click', () => {
       openSheet(`<div style="text-align:center;padding:8px 4px"><img src="${REACTIONS.stop_warn}" style="width:110px;height:110px;object-fit:contain"><h2 class="sheet-title">Reset All Progress?</h2><p class="sheet-copy" style="margin-top:8px">This clears all progress and mixes all 30 subjects fresh from Round 1.</p><div class="sheet-actions"><button class="btn" data-close>Cancel</button><button class="btn danger" id="btn-do-reset">Yes, Reset</button></div></div>`);
       document.getElementById('btn-do-reset').addEventListener('click', () => { state = defaultState(); saveState(); renderAll(); closeSheet(); showToast('All 30 courses reshuffled & reset'); });
     });
-    document.getElementById('save-settings').addEventListener('click', () => { const v = document.getElementById('input-username').value.trim(); if (v) state.userName = v; saveState(); renderAll(); closeSheet(); showToast('Settings saved'); });
+    document.getElementById('save-settings').addEventListener('click', () => {
+      const v = document.getElementById('input-username').value.trim();
+      const rt = document.getElementById('input-rem-time').value;
+      if (v) state.userName = v;
+      if (/^\d{2}:\d{2}$/.test(rt)) state.reminderTime = rt;
+      saveState(); renderAll(); closeSheet(); syncProgress(true); showToast('Settings saved');
+    });
   }
   document.getElementById('btn-settings').addEventListener('click', openSettingsSheet);
 
@@ -1616,7 +1781,8 @@
         displayName: state.userName,
         points: state.points,
         streak: state.streak,
-        lastStudyDate: new Date().toISOString().slice(0, 10),
+        lastStudyDate: state.lastStudyDate || localTodayStr_(),
+        emailReminders: state.emailReminders !== false,
         totalAnswered: t.totalAnswered,
         totalCorrect: t.totalCorrect,
         completedRounds: t.completedCycles,
@@ -2458,6 +2624,9 @@
   updateAuthGate();
   renderAll();
   refreshSessionOnBoot();
+  maybeSendDailyReminderPopup();
+  setInterval(maybeSendDailyReminderPopup, 300000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') maybeSendDailyReminderPopup(); });
 })();
 </script>
 </body>

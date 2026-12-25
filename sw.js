@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rt-reviewer-pwa-v17';
+const CACHE_NAME = 'rt-reviewer-pwa-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -33,6 +33,18 @@ self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if ('focus' in c) return c.focus();
+      }
+      if (clients.openWindow) return clients.openWindow('./');
+    })
+  );
 });
 
 self.addEventListener('fetch', event => {
