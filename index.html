@@ -1325,6 +1325,80 @@
     } catch { return false; }
   }
 
+  // ===== Closed-App Web Push (Cloudflare Worker) =====
+  // Paste your deployed Worker URL below (e.g. 'https://rt-reviewer-push.yourname.workers.dev')
+  const PUSH_API_URL = '';
+
+  function urlB64ToUint8_(base64String) {
+    const pad = '='.repeat((4 - base64String.length % 4) % 4);
+    const b64 = (base64String + pad).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(b64);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  async function subscribeWebPush(sendTest = false) {
+    if (!PUSH_API_URL || !('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const keyRes = await fetch(PUSH_API_URL.replace(/\/$/, '') + '/vapid-public-key');
+        const keyJson = await keyRes.json();
+        if (!keyJson.ok || !keyJson.publicKey) return false;
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlB64ToUint8_(keyJson.publicKey)
+        });
+      }
+      await fetch(PUSH_API_URL.replace(/\/$/, '') + '/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subscription: sub.toJSON(),
+          userId: auth && auth.user ? auth.user.userId : '',
+          displayName: state.userName || 'Student',
+          reminderTime: state.reminderTime || '19:00',
+          tzOffsetMin: new Date().getTimezoneOffset(),
+          streak: state.streak || 1,
+          lastStudyDate: state.lastStudyDate || '',
+          enabled: state.reminders !== false
+        })
+      });
+      if (sendTest) {
+        await fetch(PUSH_API_URL.replace(/\/$/, '') + '/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: sub.toJSON() })
+        });
+      }
+      return true;
+    } catch { return false; }
+  }
+
+  async function syncPushMeta() {
+    if (!PUSH_API_URL || !navigator.onLine || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) return;
+      await fetch(PUSH_API_URL.replace(/\/$/, '') + '/sync-meta', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: sub.endpoint,
+          displayName: state.userName || 'Student',
+          reminderTime: state.reminderTime || '19:00',
+          tzOffsetMin: new Date().getTimezoneOffset(),
+          streak: state.streak || 1,
+          lastStudyDate: state.lastStudyDate || '',
+          enabled: state.reminders !== false
+        })
+      });
+    } catch {}
+  }
+
   async function maybeSendDailyReminderPopup() {
     if (!state.reminders || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     const today = localTodayStr_();
@@ -1366,7 +1440,8 @@
       const p = await Notification.requestPermission().catch(() => 'denied');
       if (p === 'granted') {
         state.reminders = true; saveState();
-        await fireDeviceNotification('RT Reviewer Reminders On!', `We'll remind you to practice around ${state.reminderTime || '19:00'}.`);
+        const pushed = await subscribeWebPush(false);
+        if (!pushed) await fireDeviceNotification('RT Reviewer Reminders On!', `We'll remind you to practice around ${state.reminderTime || '19:00'}.`);
         closeSheet(); showToast('Phone alerts enabled!');
       } else showToast('Alerts not allowed in this browser.');
     });
@@ -1408,7 +1483,8 @@
     const pushBtn = document.getElementById('btn-push-perm');
     if (pushBtn && canNotify && perm !== 'denied') pushBtn.addEventListener('click', async () => {
       if (Notification.permission === 'granted') {
-        await fireDeviceNotification('RT Reviewer Test Alert', 'Your study reminders are working!');
+        const pushed = await subscribeWebPush(true);
+        if (!pushed) await fireDeviceNotification('RT Reviewer Test Alert', 'Your study reminders are working!');
         showToast('Test alert sent!');
         return;
       }
@@ -1416,7 +1492,8 @@
       if (p === 'granted') {
         state.reminders = true; saveState();
         pushBtn.textContent = 'Test Alert'; pushBtn.classList.remove('gold');
-        await fireDeviceNotification('RT Reviewer Reminders On!', `We'll nudge you around ${state.reminderTime || '19:00'}.`);
+        const pushed = await subscribeWebPush(true);
+        if (!pushed) await fireDeviceNotification('RT Reviewer Reminders On!', `We'll nudge you around ${state.reminderTime || '19:00'}.`);
         showToast('Phone alerts enabled!');
       } else { pushBtn.textContent = 'Blocked'; pushBtn.disabled = true; showToast('Alerts not allowed.'); }
     });
@@ -1443,7 +1520,7 @@
       const rt = document.getElementById('input-rem-time').value;
       if (v) state.userName = v;
       if (/^\d{2}:\d{2}$/.test(rt)) state.reminderTime = rt;
-      saveState(); renderAll(); closeSheet(); syncProgress(true); showToast('Settings saved');
+      saveState(); renderAll(); closeSheet(); syncProgress(true); syncPushMeta(); showToast('Settings saved');
     });
   }
   document.getElementById('btn-settings').addEventListener('click', openSettingsSheet);
@@ -1798,6 +1875,7 @@
       }
       if (resp.ok) {
         setDirtySync(false);
+        syncPushMeta();
         lastSyncText = 'Synced just now';
         if (!silent) showToast('Progress saved online!');
       } else {

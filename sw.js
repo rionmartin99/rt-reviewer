@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rt-reviewer-pwa-v18';
+const CACHE_NAME = 'rt-reviewer-pwa-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,14 +35,37 @@ self.addEventListener('message', event => {
   }
 });
 
+self.addEventListener('push', event => {
+  let payload = { title: 'RT Reviewer — Time to Review!', body: 'Take 5 minutes for a Quick 10 today.', url: './' };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      if (parsed && parsed.title) payload = { ...payload, ...parsed };
+    }
+  } catch {
+    try { payload.body = event.data.text() || payload.body; } catch {}
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: './icons/icon-192.png',
+      badge: './icons/favicon-32.png',
+      tag: 'rt-study-reminder',
+      renotify: true,
+      data: { url: payload.url || './' }
+    })
+  );
+});
+
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
       for (const c of list) {
         if ('focus' in c) return c.focus();
       }
-      if (clients.openWindow) return clients.openWindow('./');
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });
