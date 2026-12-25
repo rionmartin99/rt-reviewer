@@ -421,6 +421,77 @@
   .auth-gate-hero strong { display: block; font-size: 14px; font-weight: 900; color: #fff; line-height: 1.2; }
   .auth-gate-hero span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.32; margin-top: 2px; }
 
+  /* Admin button & Full-Screen Admin Dashboard */
+  .admin-pill-btn {
+    height: 34px; padding: 0 11px; border-radius: 999px;
+    border: 1.4px solid rgba(255, 211, 67, 0.72);
+    background: linear-gradient(135deg, rgba(255, 211, 67, 0.22), rgba(145, 76, 255, 0.34));
+    color: #ffe88f; font-size: 11px; font-weight: 900; letter-spacing: 0.04em;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    box-shadow: 0 0 14px rgba(255, 211, 67, 0.22);
+    white-space: nowrap;
+  }
+  .admin-pill-btn svg { width: 14px; height: 14px; }
+  .code-entry { text-transform: uppercase; letter-spacing: 0.12em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .field-hint { display: block; margin-top: 4px; font-size: 10.5px; color: var(--muted); }
+  .admin-screen {
+    position: fixed; inset: 0; z-index: 105; display: none; flex-direction: column;
+    background:
+      radial-gradient(ellipse at 18% 4%, rgba(128, 48, 255, 0.36) 0%, transparent 45%),
+      linear-gradient(180deg, #120842 0%, #090526 60%, #06031a 100%);
+  }
+  .admin-screen.open { display: flex; }
+  .admin-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 10px;
+    border-bottom: 1px solid rgba(178, 138, 255, 0.26);
+    background: rgba(14, 9, 48, 0.92); backdrop-filter: blur(10px);
+  }
+  .admin-head-title { flex: 1; min-width: 0; }
+  .admin-head-title strong { display: block; font-size: 15.5px; font-weight: 900; color: #fff; }
+  .admin-head-title span { display: block; font-size: 10.5px; color: var(--muted); }
+  .admin-scroll { flex: 1; overflow-y: auto; padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+  .admin-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .admin-kpi { padding: 10px 8px; border-radius: 14px; background: rgba(255,255,255,0.055); border: 1px solid rgba(178,138,255,0.24); text-align: center; }
+  .admin-kpi strong { display: block; font-size: 17px; font-weight: 900; color: #fff; }
+  .admin-kpi.green strong { color: #55f699; }
+  .admin-kpi.gold strong { color: #ffd343; }
+  .admin-kpi.amber strong { color: #ffbe55; }
+  .admin-kpi span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+  .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .admin-tab { min-height: 40px; border-radius: 12px; border: 1.4px solid rgba(178,138,255,0.34); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .admin-tab.active { background: linear-gradient(135deg, rgba(145,76,255,0.52), rgba(74,108,255,0.44)); border-color: rgba(210,178,255,0.85); color: #fff; }
+  .admin-search { width: 100%; margin-bottom: 10px; padding: 9px 12px; border-radius: 12px; border: 1.4px solid rgba(166,132,255,0.38); background: rgba(11,7,45,0.85); color: #fff; font-size: 12.5px; font-weight: 600; }
+  .admin-user-card { padding: 11px 12px; border-radius: 15px; background: rgba(255,255,255,0.05); border: 1px solid rgba(178,138,255,0.26); margin-bottom: 9px; }
+  .admin-user-top { display: flex; align-items: center; gap: 8px; }
+  .presence-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+  .presence-dot.online { background: #2ce88c; box-shadow: 0 0 8px rgba(44,232,140,0.8); }
+  .presence-dot.idle { background: #ffbe55; box-shadow: 0 0 6px rgba(255,190,85,0.65); }
+  .presence-dot.offline { background: #7f7a9e; }
+  .presence-dot.suspended { background: #ff5d7a; }
+  .admin-user-name { flex: 1; min-width: 0; }
+  .admin-user-name strong { display: block; font-size: 13.5px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-user-name span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-badge { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(255,255,255,0.09); color: #ddd6ff; }
+  .admin-badge.online { background: rgba(44,232,140,0.18); color: #6effb3; }
+  .admin-badge.idle { background: rgba(255,190,85,0.18); color: #ffd480; }
+  .admin-badge.suspended { background: rgba(255,93,122,0.2); color: #ff9cb0; }
+  .admin-badge.admin { background: rgba(255,211,67,0.22); color: #ffe88f; }
+  .admin-meta { margin-top: 7px; font-size: 11.2px; color: #d5cefb; line-height: 1.5; }
+  .admin-meta b { color: #fff; }
+  .admin-actions { display: flex; gap: 7px; margin-top: 9px; }
+  .admin-actions .btn { min-height: 32px; font-size: 11.5px; padding: 0 10px; border-radius: 10px; }
+  .code-pool-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .code-pool-bar strong { font-size: 13px; color: #fff; }
+  .code-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(178,138,255,0.24); margin-bottom: 7px; }
+  .code-val { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; font-weight: 900; letter-spacing: 0.08em; color: #ffe88f; }
+  .code-val.used { color: #9c95bd; text-decoration: line-through; }
+  .code-val.pending { color: #ffd480; }
+  .code-sub { font-size: 10.5px; color: var(--muted); font-family: inherit; letter-spacing: 0; font-weight: 600; display: block; margin-top: 2px; }
+  .code-mini-btn { min-height: 30px; padding: 0 9px; border-radius: 9px; border: 1px solid rgba(178,138,255,0.4); background: rgba(145,76,255,0.2); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .code-mini-btn.warn { border-color: rgba(255,107,130,0.45); background: rgba(255,93,122,0.16); color: #ffb3c0; }
+  .admin-sec-label { margin: 14px 0 7px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -439,6 +510,10 @@
       <div class="brand-text"><span class="brand-title">Radiologic<br>Technologist</span><span class="brand-sub">Reviewer</span></div>
     </button>
     <div class="header-actions">
+      <button class="admin-pill-btn" id="btn-admin" style="display:none" aria-label="Admin Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+        Admin
+      </button>
       <button class="icon-btn" id="btn-notify" aria-label="Notifications">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="badge-dot" id="notify-dot"></span>
@@ -592,6 +667,19 @@
 <!-- Required Full-Screen Login / Signup Gate (No Guest Mode) -->
 <div class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-label="Account sign in">
   <div class="auth-gate-card" id="auth-gate-card"></div>
+</div>
+
+<!-- Admin Dashboard Full-Screen Overlay -->
+<div class="admin-screen" id="admin-screen" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Admin Dashboard">
+  <div class="admin-head">
+    <button class="close-btn" id="admin-close" aria-label="Close Admin Dashboard">×</button>
+    <div class="admin-head-title">
+      <strong>Admin Dashboard</strong>
+      <span id="admin-updated">Auto-updates every 60s when online</span>
+    </div>
+    <button class="code-mini-btn" id="admin-refresh">Refresh</button>
+  </div>
+  <div class="admin-scroll" id="admin-scroll"></div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -886,6 +974,8 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
     document.querySelectorAll('.nav-btn').forEach(b => { const a = b.dataset.tab === tabId; b.classList.toggle('active', a); b.setAttribute('aria-selected', String(a)); });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const actMap = { home:'On Home', practice:'In Practice', progress:'Viewing Progress', leaderboard:'Viewing Leaderboard', about:'Viewing About' };
+    if (typeof setActivity === 'function') setActivity(actMap[tabId] || 'Online');
     if (tabId === 'leaderboard') fetchLiveLeaderboard(false);
   }
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -942,11 +1032,12 @@
 
   // Full-Screen Quiz
   const quizScreen = document.getElementById('quiz-screen'), quizShell = document.getElementById('quiz-shell');
-  function closeQuizScreen() { quizScreen.classList.remove('open'); quizScreen.setAttribute('aria-hidden','true'); document.body.style.overflow = ''; renderAll(); }
+  function closeQuizScreen() { quizScreen.classList.remove('open'); quizScreen.setAttribute('aria-hidden','true'); document.body.style.overflow = ''; if (typeof setActivity === 'function') setActivity('In Practice', true); renderAll(); }
 
   function launchFullScreenQuiz(courseId, sliceLimit = 10) {
     const course = CATALOG[courseId], deck = state.decks[courseId];
     if (!course || !deck) return;
+    if (typeof setActivity === 'function') setActivity(`Studying: ${course.title}`, true);
 
     const sourceQuestions = QUESTION_BANK[courseId];
     if (!sourceQuestions || !sourceQuestions.length) { showToast('Questions are still loading — please wait a moment.'); return; }
@@ -1076,7 +1167,23 @@
       <div class="setting-row"><div><strong>Sound Feedback</strong><span>Fun sounds for taps, right and wrong answers</span></div><button class="toggle ${state.sound?'on':''}" id="toggle-sound"></button></div>
       <div class="setting-row"><div><strong>Study Reminders</strong><span>Keep daily streak nudges enabled</span></div><button class="toggle ${state.reminders?'on':''}" id="toggle-reminders"></button></div>
       <div class="setting-row"><div><strong>Reset All Progress</strong><span>Reset all scores and mix questions again</span></div><button class="btn danger" id="btn-reset-confirm" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Reset</button></div>
+      <div class="setting-row"><div><strong>Account</strong><span id="settings-acct-note">Signed in</span></div><button class="btn danger" id="btn-signout" style="flex:0 0 auto;min-height:36px;padding:0 12px;font-size:12px">Sign Out</button></div>
       <div class="sheet-actions"><button class="btn primary" id="save-settings">Save Changes</button></div>`);
+    const acctNote = document.getElementById('settings-acct-note');
+    if (acctNote && auth && auth.user) acctNote.textContent = `@${auth.user.username}${auth.user.role === 'admin' ? ' · Admin' : ''}`;
+    const signOutBtn = document.getElementById('btn-signout');
+    if (signOutBtn) signOutBtn.addEventListener('click', async () => {
+      const tok = auth && auth.token;
+      stopHeartbeat();
+      stopAdminAutoRefresh();
+      saveAuth(null);
+      updateAdminButton();
+      closeSheet();
+      closeAdminScreen();
+      updateAuthGate();
+      if (tok) apiCall({ action:'logout', token: tok }).catch(() => {});
+      showToast('Signed out.');
+    });
     const sb = document.getElementById('toggle-sound'), rb = document.getElementById('toggle-reminders');
     sb.addEventListener('click', () => { state.sound = !state.sound; sb.classList.toggle('on', state.sound); saveState(); if (state.sound) SFX.toggle(true); });
     rb.addEventListener('click', () => { state.reminders = !state.reminders; rb.classList.toggle('on', state.reminders); saveState(); SFX.toggle(state.reminders); });
@@ -1129,6 +1236,138 @@
     input.focus();
   });
 
+  // ===== Device Binding (localStorage + IndexedDB) =====
+  const DEVICE_KEY = 'rt_reviewer_device_v1';
+  let cachedDeviceToken = '';
+
+  function randomDeviceToken_() {
+    try {
+      const arr = new Uint8Array(24);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      return (Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 48);
+    }
+  }
+
+  function idbGetDevice_() {
+    return new Promise(resolve => {
+      try {
+        if (!window.indexedDB) return resolve('');
+        const req = indexedDB.open('rt_reviewer_idb', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv'); };
+        req.onerror = () => resolve('');
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction('kv', 'readonly');
+            const g = tx.objectStore('kv').get(DEVICE_KEY);
+            g.onsuccess = () => resolve(typeof g.result === 'string' ? g.result : '');
+            g.onerror = () => resolve('');
+          } catch { resolve(''); }
+        };
+      } catch { resolve(''); }
+    });
+  }
+
+  function idbSetDevice_(val) {
+    return new Promise(resolve => {
+      try {
+        if (!window.indexedDB) return resolve();
+        const req = indexedDB.open('rt_reviewer_idb', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv'); };
+        req.onerror = () => resolve();
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put(val, DEVICE_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch { resolve(); }
+        };
+      } catch { resolve(); }
+    });
+  }
+
+  function getDeviceTokenSync() {
+    if (cachedDeviceToken && cachedDeviceToken.length >= 20) return cachedDeviceToken;
+    let tok = '';
+    try { tok = localStorage.getItem(DEVICE_KEY) || ''; } catch {}
+    if (!tok || tok.length < 20) {
+      tok = randomDeviceToken_();
+      try { localStorage.setItem(DEVICE_KEY, tok); } catch {}
+    }
+    cachedDeviceToken = tok;
+    idbSetDevice_(tok);
+    return tok;
+  }
+
+  async function initDeviceToken() {
+    let lsTok = '';
+    try { lsTok = localStorage.getItem(DEVICE_KEY) || ''; } catch {}
+    const idbTok = await idbGetDevice_();
+    let finalTok = (lsTok && lsTok.length >= 20) ? lsTok : ((idbTok && idbTok.length >= 20) ? idbTok : randomDeviceToken_());
+    cachedDeviceToken = finalTok;
+    try { localStorage.setItem(DEVICE_KEY, finalTok); } catch {}
+    await idbSetDevice_(finalTok);
+    return finalTok;
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    let os = 'Device';
+    if (/Android/i.test(ua)) os = 'Android';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/iPad/i.test(ua)) os = 'iPad';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'Mac';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+    let br = 'Browser';
+    if (/Edg\//i.test(ua)) br = 'Edge';
+    else if (/OPR\//i.test(ua)) br = 'Opera';
+    else if (/SamsungBrowser/i.test(ua)) br = 'Samsung Internet';
+    else if (/CriOS|Chrome/i.test(ua)) br = 'Chrome';
+    else if (/FxiOS|Firefox/i.test(ua)) br = 'Firefox';
+    else if (/Safari/i.test(ua)) br = 'Safari';
+    return `${os} ${br}`;
+  }
+
+  // ===== Online Status Heartbeat (only when online) =====
+  let currentActivity = 'On Home';
+  let heartbeatTimer = null;
+  let lastHeartbeatMs = 0;
+
+  function setActivity(txt, pushNow = false) {
+    currentActivity = String(txt || 'Online').slice(0, 80);
+    if (pushNow && Date.now() - lastHeartbeatMs > 25000) sendHeartbeat();
+  }
+
+  async function sendHeartbeat() {
+    if (!auth || !auth.token || !navigator.onLine || document.visibilityState === 'hidden') return;
+    lastHeartbeatMs = Date.now();
+    try {
+      const resp = await apiCall({ action: 'heartbeat', token: auth.token, status: currentActivity });
+      if (resp && resp.authExpired) {
+        stopHeartbeat(); stopAdminAutoRefresh(); saveAuth(null); updateAdminButton(); updateAuthGate();
+        showToast(resp.error || 'Please sign in again.');
+      }
+    } catch {}
+  }
+
+  function startHeartbeat() {
+    stopHeartbeat();
+    if (!auth || !auth.token) return;
+    heartbeatTimer = setInterval(sendHeartbeat, 120000); // every 2 min
+  }
+
+  function stopHeartbeat() {
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  }
+
+  window.addEventListener('online', () => { if (auth && auth.token) sendHeartbeat(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && auth && auth.token && navigator.onLine) sendHeartbeat();
+  });
+
   // ===== Online Account & All-Time Leaderboard (Google Sheets + Apps Script) =====
   const API_URL = 'https://script.google.com/macros/s/AKfycbyx-N_WQ5nLHLnY0p5vDtZPil_pLYaDMPGVDhF8gbbm7aVs6EIg4XPCNu6vpsZ5HvqX/exec';
   const AUTH_KEY = 'rt_reviewer_auth_v1';
@@ -1148,10 +1387,16 @@
   }
 
   async function apiCall(payload) {
+    const body = Object.assign({}, payload);
+    const needsDev = ['register', 'verify', 'login', 'resetPassword', 'me', 'heartbeat', 'sync'].includes(body.action);
+    if (needsDev) {
+      if (!body.deviceToken) body.deviceToken = getDeviceTokenSync();
+      if (!body.deviceLabel) body.deviceLabel = getDeviceLabel();
+    }
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(body)
     });
     const text = await res.text();
     try { return JSON.parse(text); }
@@ -1209,6 +1454,7 @@
         totalCorrect: t.totalCorrect,
         completedRounds: t.completedCycles,
         progress: packCompactProgress(),
+        status: currentActivity,
         force: force
       });
       if (resp.authExpired) {
@@ -1379,6 +1625,7 @@
       </div>
       <div class="auth-msg" id="auth-msg"></div>
       ${isSignup ? `
+        <div class="field-group"><label class="field-label">Access Code (from Admin)</label><input class="name-input code-entry" id="a-code" maxlength="14" autocapitalize="characters" placeholder="RT-XXXX-XXXX"><span class="field-hint">Single-use code locked to this device only.</span></div>
         <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="a-display" maxlength="24" value="${escapeHtml(state.userName)}" placeholder="Shown on leaderboard"></div>
         <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="a-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
         <div class="field-group"><label class="field-label">Email (for 6-digit verification)</label><input class="name-input" id="a-email" type="email" placeholder="you@example.com"></div>
@@ -1404,15 +1651,17 @@
       btn.textContent = isSignup ? 'Creating...' : 'Signing in...';
       try {
         if (isSignup) {
+          const accessCode = document.getElementById('a-code').value.trim().toUpperCase();
           const displayName = document.getElementById('a-display').value.trim();
           const username = document.getElementById('a-user').value.trim();
           const email = document.getElementById('a-email').value.trim();
           const p1 = document.getElementById('a-pw1').value;
           const p2 = document.getElementById('a-pw2').value;
+          if (!accessCode) { showMsg('Please enter the access code from the admin.'); return; }
           if (p1 !== p2) { showMsg('Passwords do not match.'); return; }
           const t = getTotals();
           const resp = await apiCall({
-            action: 'register', displayName, username, email, password: p1,
+            action: 'register', accessCode, displayName, username, email, password: p1,
             points: state.points, streak: state.streak,
             totalAnswered: t.totalAnswered, totalCorrect: t.totalCorrect,
             completedRounds: t.completedCycles, progress: packCompactProgress()
@@ -1510,7 +1759,7 @@
           saveAuth({ token: resp.token, user: resp.user });
           applyCloudUser(resp.user);
           await syncProgress(true);
-          renderAll(); updateAuthGate(); SFX.complete(100, false);
+          renderAll(); updateAuthGate(); updateAdminButton(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
           showToast(`Welcome, ${resp.user.displayName}!`);
           fetchLiveLeaderboard(false);
         } catch (e) { showMsg(e.message || 'Could not reach server.'); }
@@ -1583,6 +1832,7 @@
       </div>
       <div class="auth-msg" id="g-msg"></div>
       ${isSignup ? `
+        <div class="field-group"><label class="field-label">Access Code (from Admin)</label><input class="name-input code-entry" id="ga-code" maxlength="14" autocapitalize="characters" placeholder="RT-XXXX-XXXX"><span class="field-hint">Single-use code locked to this device only.</span></div>
         <div class="field-group"><label class="field-label">Display Name</label><input class="name-input" id="ga-display" maxlength="24" placeholder="Shown on leaderboard"></div>
         <div class="field-group"><label class="field-label">Username</label><input class="name-input" id="ga-user" maxlength="20" autocapitalize="none" placeholder="letters, numbers, _"></div>
         <div class="field-group"><label class="field-label">Email Address</label><input class="name-input" id="ga-email" type="email" placeholder="you@example.com"></div>
@@ -1608,14 +1858,16 @@
       btn.textContent = isSignup ? 'Creating account...' : 'Signing in...';
       try {
         if (isSignup) {
+          const accessCode = document.getElementById('ga-code').value.trim().toUpperCase();
           const displayName = document.getElementById('ga-display').value.trim();
           const username = document.getElementById('ga-user').value.trim();
           const email = document.getElementById('ga-email').value.trim();
           const p1 = document.getElementById('ga-pw1').value;
           const p2 = document.getElementById('ga-pw2').value;
+          if (!accessCode) { showMsg('Please enter the access code from the admin.'); return; }
           if (!displayName) { showMsg('Please enter your display name.'); return; }
           if (p1 !== p2) { showMsg('Passwords do not match.'); return; }
-          const resp = await apiCall({ action:'register', displayName, username, email, password:p1 });
+          const resp = await apiCall({ action:'register', accessCode, displayName, username, email, password:p1 });
           if (!resp.ok) return showMsg(resp.error || 'Could not create account.');
           renderAuthGate('verify', resp.email);
         } else {
@@ -1629,7 +1881,7 @@
           if (!resp.ok) return showMsg(resp.error || 'Invalid username or password.');
           saveAuth({ token: resp.token, user: resp.user });
           applyCloudUser(resp.user);
-          renderAll(); updateAuthGate(); SFX.complete(100, false);
+          renderAll(); updateAuthGate(); updateAdminButton(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
           showToast(`Welcome back, ${resp.user.displayName}!`);
           fetchLiveLeaderboard(false);
         }
@@ -1641,9 +1893,270 @@
     });
   }
 
+  // ===== Admin Dashboard =====
+  const adminBtn = document.getElementById('btn-admin');
+  const adminScreen = document.getElementById('admin-screen');
+  const adminScroll = document.getElementById('admin-scroll');
+  const adminUpdated = document.getElementById('admin-updated');
+  let adminData = null;
+  let adminTab = 'users';
+  let adminQuery = '';
+  let adminTimer = null;
+
+  function isAdminUser() {
+    return Boolean(auth && auth.user && auth.user.role === 'admin');
+  }
+
+  function updateAdminButton() {
+    if (adminBtn) adminBtn.style.display = isAdminUser() ? 'inline-flex' : 'none';
+  }
+
+  function timeAgo_(iso) {
+    if (!iso) return 'Never';
+    const ms = Date.parse(iso);
+    if (!ms) return 'Never';
+    const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (sec < 60) return 'Just now';
+    if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
+    if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`;
+    return `${Math.floor(sec / 86400)}d ago`;
+  }
+
+  function copyText_(txt, msg = 'Copied!') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy_(txt, msg));
+    } else fallbackCopy_(txt, msg);
+  }
+  function fallbackCopy_(txt, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(msg); } catch { showToast('Copy failed'); }
+    document.body.removeChild(ta);
+  }
+
+  function stopAdminAutoRefresh() {
+    if (adminTimer) { clearInterval(adminTimer); adminTimer = null; }
+  }
+
+  function closeAdminScreen() {
+    stopAdminAutoRefresh();
+    adminScreen.classList.remove('open');
+    adminScreen.setAttribute('aria-hidden', 'true');
+    if (!backdrop.classList.contains('open') && !quizScreen.classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
+    setActivity('On Home');
+  }
+
+  async function loadAdminData(showMsg = false) {
+    if (!isAdminUser() || !auth.token) return;
+    if (!navigator.onLine) {
+      adminUpdated.textContent = 'Offline — will update when connected';
+      if (showMsg) showToast('You are offline.');
+      return;
+    }
+    adminUpdated.textContent = 'Updating...';
+    try {
+      const resp = await apiCall({ action: 'adminOverview', token: auth.token });
+      if (resp.authExpired) {
+        stopHeartbeat(); stopAdminAutoRefresh(); saveAuth(null); updateAdminButton(); closeAdminScreen(); updateAuthGate();
+        showToast(resp.error || 'Please sign in again.');
+        return;
+      }
+      if (!resp.ok) {
+        adminUpdated.textContent = resp.error || 'Could not load admin data';
+        if (showMsg) showToast(resp.error || 'Error loading admin data');
+        return;
+      }
+      adminData = resp;
+      const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      adminUpdated.textContent = `Updated ${t} · auto every 60s`;
+      renderAdminView();
+      if (showMsg) showToast('Dashboard refreshed!');
+    } catch (e) {
+      adminUpdated.textContent = 'Offline — could not reach server';
+      if (showMsg) showToast('Could not reach server.');
+    }
+  }
+
+  function openAdminScreen() {
+    if (!isAdminUser()) return;
+    SFX.tap();
+    adminScreen.classList.add('open');
+    adminScreen.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setActivity('Admin Dashboard');
+    renderAdminView();
+    loadAdminData(false);
+    stopAdminAutoRefresh();
+    adminTimer = setInterval(() => {
+      if (adminScreen.classList.contains('open') && navigator.onLine && document.visibilityState === 'visible') {
+        loadAdminData(false);
+      }
+    }, 60000);
+  }
+
+  function renderAdminView() {
+    if (!adminData) {
+      adminScroll.innerHTML = `<div class="lb-empty">Loading admin dashboard...</div>`;
+      return;
+    }
+    const s = adminData.summary || {};
+    const kpis = `
+      <div class="admin-kpis">
+        <div class="admin-kpi"><strong>${s.totalUsers || 0}</strong><span>Total Users</span></div>
+        <div class="admin-kpi green"><strong>${s.onlineCount || 0}</strong><span>Online Now</span></div>
+        <div class="admin-kpi amber"><strong>${s.idleCount || 0}</strong><span>Idle</span></div>
+        <div class="admin-kpi"><strong>${s.offlineCount || 0}</strong><span>Offline</span></div>
+        <div class="admin-kpi gold"><strong>${s.activeCodes || 0}</strong><span>Active Codes</span></div>
+        <div class="admin-kpi"><strong>${s.usedCodes || 0}</strong><span>Used Codes</span></div>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab ${adminTab==='users'?'active':''}" id="adtab-users">Users &amp; Status (${s.totalUsers||0})</button>
+        <button class="admin-tab ${adminTab==='codes'?'active':''}" id="adtab-codes">Access Codes (${s.activeCodes||0})</button>
+      </div>`;
+
+    if (adminTab === 'users') {
+      const q = adminQuery.trim().toLowerCase();
+      const filtered = (adminData.users || []).filter(u =>
+        !q || u.displayName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) || (u.accessCode || '').toLowerCase().includes(q)
+      );
+      adminScroll.innerHTML = kpis + `
+        <input class="admin-search" id="admin-search" placeholder="Search name, @username, email, or code..." value="${escapeHtml(adminQuery)}">
+        <div id="admin-users-list"></div>`;
+
+      const renderUsersList = () => {
+        const q2 = adminQuery.trim().toLowerCase();
+        const filt = (adminData.users || []).filter(u =>
+          !q2 || u.displayName.toLowerCase().includes(q2) || u.username.toLowerCase().includes(q2) ||
+          u.email.toLowerCase().includes(q2) || (u.accessCode || '').toLowerCase().includes(q2)
+        );
+        const listEl = document.getElementById('admin-users-list');
+        if (!listEl) return;
+        listEl.innerHTML = filt.length ? filt.map(u => `
+          <div class="admin-user-card">
+            <div class="admin-user-top">
+              <span class="presence-dot ${u.presence}"></span>
+              <div class="admin-user-name">
+                <strong>${escapeHtml(u.displayName)}${u.role==='admin'?' ★':''}</strong>
+                <span>@${escapeHtml(u.username)} · ${escapeHtml(u.email)}</span>
+              </div>
+              <span class="admin-badge ${u.role==='admin'?'admin':u.presence}">${u.role==='admin'?'Admin':u.presence}</span>
+            </div>
+            <div class="admin-meta">
+              Status: <b>${escapeHtml(u.currentStatus)}</b> · Last seen: <b>${timeAgo_(u.lastSeenAt)}</b><br>
+              Score: <b>${u.points.toLocaleString()} pts</b> · Accuracy: <b>${u.accuracy}%</b> · Answered: <b>${u.totalAnswered}</b> · 🔥 ${u.streak}<br>
+              Device: <b>${u.hasDeviceLock ? escapeHtml(u.deviceLabel || 'Locked device') : 'Not locked yet'}</b>${u.accessCode ? ` · Code: <b>${escapeHtml(u.accessCode)}</b>` : ''}
+            </div>
+            ${u.role !== 'admin' ? `
+              <div class="admin-actions">
+                <button class="btn" data-reset-dev="${escapeHtml(u.userId)}" data-uname="${escapeHtml(u.displayName)}" ${u.hasDeviceLock?'':'disabled'}>Reset Device</button>
+                <button class="btn ${u.suspended?'primary':'danger'}" data-toggle-susp="${escapeHtml(u.userId)}" data-next-susp="${u.suspended?'0':'1'}" data-uname="${escapeHtml(u.displayName)}">${u.suspended?'Restore Access':'Pause Access'}</button>
+              </div>` : ''}
+          </div>
+        `).join('') : `<div class="lb-empty">No matching users found.</div>`;
+
+        listEl.querySelectorAll('[data-reset-dev]').forEach(b => b.addEventListener('click', () => {
+          const uid = b.dataset.resetDev, nm = b.dataset.uname;
+          openSheet(`<div style="text-align:center;padding:8px 4px"><h2 class="sheet-title">Reset Device for ${escapeHtml(nm)}?</h2><p class="sheet-copy" style="margin-top:8px">They will be signed out and allowed to bind their next phone or browser on their next sign in. Their old code stays used.</p><div class="sheet-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="adm-do-reset">Yes, Reset Device</button></div></div>`);
+          document.getElementById('adm-do-reset').addEventListener('click', async () => {
+            closeSheet();
+            const resp = await apiCall({ action:'adminResetDevice', token: auth.token, userId: uid });
+            if (resp.ok) { adminData = resp; renderAdminView(); showToast(`Device reset for ${nm}`); }
+            else showToast(resp.error || 'Could not reset device');
+          });
+        }));
+        listEl.querySelectorAll('[data-toggle-susp]').forEach(b => b.addEventListener('click', async () => {
+          const uid = b.dataset.toggleSusp, next = b.dataset.nextSusp === '1', nm = b.dataset.uname;
+          const resp = await apiCall({ action:'adminSetSuspended', token: auth.token, userId: uid, suspended: next });
+          if (resp.ok) { adminData = resp; renderAdminView(); showToast(next ? `Paused ${nm}` : `Restored ${nm}`); }
+          else showToast(resp.error || 'Action failed');
+        }));
+      };
+      renderUsersList();
+      document.getElementById('admin-search').addEventListener('input', e => { adminQuery = e.target.value; renderUsersList(); });
+    } else {
+      const act = adminData.activeCodes || [];
+      const pend = adminData.pendingCodes || [];
+      const used = adminData.usedCodes || [];
+      adminScroll.innerHTML = kpis + `
+        <div class="code-pool-bar">
+          <strong>${act.length} Ready-to-Give Codes</strong>
+          <button class="code-mini-btn" id="adm-copy-all">Copy All ${act.length}</button>
+        </div>
+        ${act.map(c => `
+          <div class="code-row">
+            <div class="code-val">${escapeHtml(c.code)}</div>
+            <button class="code-mini-btn" data-copy-code="${escapeHtml(c.code)}">Copy</button>
+            <button class="code-mini-btn warn" data-revoke-code="${escapeHtml(c.code)}">Replace</button>
+          </div>
+        `).join('')}
+        ${pend.length ? `<div class="admin-sec-label">Waiting for Email Verification (${pend.length})</div>` + pend.map(c => `
+          <div class="code-row">
+            <div class="code-val pending">${escapeHtml(c.code)}<span class="code-sub">@${escapeHtml(c.usedByUsername || 'pending')} · ${escapeHtml(c.deviceLabel || '')}</span></div>
+            <button class="code-mini-btn warn" data-revoke-code="${escapeHtml(c.code)}">Cancel</button>
+          </div>
+        `).join('') : ''}
+        <div class="admin-sec-label">Used &amp; Replaced History (${used.length})</div>
+        ${used.length ? used.map(c => `
+          <div class="code-row">
+            <div class="code-val used">${escapeHtml(c.code)}<span class="code-sub">${c.status==='revoked'?'Replaced by admin':`Used by @${escapeHtml(c.usedByUsername||'user')} · ${escapeHtml(c.deviceLabel||'')}`}</span></div>
+          </div>
+        `).join('') : `<div class="lb-empty">No codes used yet. Each time a user redeems one, a fresh code is generated automatically.</div>`}`;
+
+      document.getElementById('adm-copy-all').addEventListener('click', () => {
+        copyText_(act.map(x => x.code).join('\n'), `Copied all ${act.length} codes!`);
+      });
+      adminScroll.querySelectorAll('[data-copy-code]').forEach(b => b.addEventListener('click', () => {
+        copyText_(b.dataset.copyCode, `Copied ${b.dataset.copyCode}`);
+      }));
+      adminScroll.querySelectorAll('[data-revoke-code]').forEach(b => b.addEventListener('click', async () => {
+        const code = b.dataset.revokeCode;
+        b.disabled = true; b.textContent = '...';
+        const resp = await apiCall({ action:'adminRevokeCode', token: auth.token, code });
+        if (resp.ok) { adminData = resp; renderAdminView(); showToast(`Replaced ${code} with a new code!`); }
+        else { showToast(resp.error || 'Could not replace code'); b.disabled = false; b.textContent = 'Replace'; }
+      }));
+    }
+
+    document.getElementById('adtab-users').addEventListener('click', () => { SFX.tap(); adminTab = 'users'; renderAdminView(); });
+    document.getElementById('adtab-codes').addEventListener('click', () => { SFX.tap(); adminTab = 'codes'; renderAdminView(); });
+  }
+
+  adminBtn.addEventListener('click', openAdminScreen);
+  document.getElementById('admin-close').addEventListener('click', closeAdminScreen);
+  document.getElementById('admin-refresh').addEventListener('click', () => { SFX.tap(); loadAdminData(true); });
+
+  async function refreshSessionOnBoot() {
+    await initDeviceToken();
+    if (!auth || !auth.token) { updateAdminButton(); updateAuthGate(); return; }
+    updateAdminButton();
+    startHeartbeat();
+    if (!navigator.onLine) return;
+    try {
+      const resp = await apiCall({ action:'me', token: auth.token });
+      if (resp.authExpired) {
+        stopHeartbeat(); saveAuth(null); updateAdminButton(); updateAuthGate();
+        showToast(resp.error || 'Please sign in again.');
+        return;
+      }
+      if (resp.ok && resp.user) {
+        saveAuth({ token: auth.token, user: resp.user });
+        applyCloudUser(resp.user);
+        updateAdminButton();
+        renderAll();
+        sendHeartbeat();
+      }
+    } catch {}
+  }
+
   updatePwaInstallUI();
   updateAuthGate();
+  updateAdminButton();
   renderAll();
+  refreshSessionOnBoot();
 })();
 </script>
 </body>
