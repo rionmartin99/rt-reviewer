@@ -2153,7 +2153,7 @@
     }).join('');
 
     return `
-      <svg class="pie3d-svg" viewBox="0 0 320 202" role="img" aria-label="3D Accuracy Breakdown Chart">
+      <svg class="pie3d-svg" viewBox="0 0 320 202" role="img" aria-label="Accuracy Breakdown Chart">
         <defs>${defs}
           <radialGradient id="p3_shadow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="rgba(0,0,0,0.45)"/>
@@ -2182,20 +2182,20 @@
         <div class="panel-card insights-card" style="padding:0">
           <div class="insights-lock-wrap">
             <div class="insights-blur" style="padding:14px">
-              <div class="insights-head"><strong>3D Performance Chart &amp; Coach Insights</strong></div>
+              <div class="insights-head"><strong>Accuracy Breakdown &amp; Coach Tips</strong></div>
               <div class="pie3d-wrap">${build3DPieSVG_(sampleSlices, -1, false)}</div>
               <div class="insight-block"><div class="insight-block-title">Priority Focus Areas</div><div class="insight-row"><div class="insight-row-info"><strong>Personalized study coaching</strong><span>Exact strengths, weak areas, and a custom review plan.</span></div></div></div>
             </div>
             <div class="insights-lock-overlay">
               <div class="insights-lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-              <strong>3D Accuracy Chart &amp; RT Coach Insights</strong>
+              <strong>Accuracy Breakdown &amp; Coach Tips</strong>
               <p>Unlock a 3D breakdown of your accuracy per subject plus personalized study coaching to boost your weak areas.</p>
               <button class="btn gold" id="insights-unlock-btn" style="min-height:40px;padding:0 18px">Enter Access Code</button>
             </div>
           </div>
         </div>`;
       const ub = document.getElementById('insights-unlock-btn');
-      if (ub) ub.addEventListener('click', () => openUnlockSheet('3D Chart & Coach Insights'));
+      if (ub) ub.addEventListener('click', () => openUnlockSheet('Accuracy Breakdown & Coach Tips'));
       return;
     }
 
@@ -2306,7 +2306,7 @@
     root.innerHTML = `
       <div class="panel-card insights-card">
         <div class="insights-head">
-          <strong>3D Accuracy Breakdown</strong>
+          <strong>Accuracy Breakdown</strong>
           <div class="insights-mode-toggle">
             <button class="insights-mode-btn ${pieMode==='categories'?'active':''}" data-pmode="categories">By Category</button>
             <button class="insights-mode-btn ${pieMode==='strengths'?'active':''}" data-pmode="strengths">By Level</button>
@@ -2331,7 +2331,7 @@
       </div>
 
       <div class="panel-card">
-        <div class="insights-head" style="margin-bottom:8px"><strong>RT Coach Professional Insights</strong></div>
+        <div class="insights-head" style="margin-bottom:8px"><strong>Coach Tips</strong></div>
         <div class="coach-insight-hero">
           <img src="${REACTIONS[coachMood] || REACTIONS.tablet_smile}" alt="RT Coach">
           <div>
