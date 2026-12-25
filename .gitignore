@@ -1,0 +1,6 @@
+*.log
+serve_pwa.py
+start_pwa.sh
+test_*.log
+__pycache__/
+.DS_Store
