@@ -706,8 +706,8 @@
       <p id="pwa-status-note" style="margin:10px 2px 0;font-size:11px;color:var(--muted);text-align:center"></p>
 
       <div class="panel-card" style="margin-top:16px;text-align:center;border-color:rgba(255,211,67,0.45);background:linear-gradient(160deg,rgba(35,20,96,0.88),rgba(14,9,48,0.94))">
-        <div style="font-size:14.5px;font-weight:900;color:#ffe88f;margin-bottom:4px">Unlock Full Reviewer</div>
-        <p style="margin:0 0 12px;font-size:12px;color:#dfd9ff;line-height:1.45">Scan this QR code using <strong>GCash</strong>, <strong>Maya</strong>, <strong>GoTyme</strong>, or any InstaPay banking app, then upload your payment screenshot to unlock all 30 subjects, Accuracy Breakdown, and Coach Tips.</p>
+        <div style="font-size:14.5px;font-weight:900;color:#ffe88f;margin-bottom:4px">Unlock Full Reviewer — ₱99</div>
+        <p style="margin:0 0 12px;font-size:12px;color:#dfd9ff;line-height:1.45">One-time payment of <strong>₱99</strong>. Scan this QR code using <strong>GCash</strong>, <strong>Maya</strong>, <strong>GoTyme</strong>, or any InstaPay banking app, then upload your payment screenshot to unlock all 30 subjects, Accuracy Breakdown, and Coach Tips.</p>
         <div style="display:inline-block;padding:8px;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,0.45)">
           <img src="./icons/payment-qr.jpg" alt="Payment QR Code — GoTyme Bank InstaPay" style="display:block;width:100%;max-width:250px;height:auto;border-radius:12px">
         </div>
@@ -2665,7 +2665,7 @@
         <button class="btn gold" id="unlock-submit">Unlock All 30</button>
       </div>
       <div style="text-align:center;margin-top:10px">
-        <button class="text-link" id="unlock-open-proof" style="margin:0;color:#ffe88f">No code yet? Pay via QR &amp; Upload Screenshot</button>
+        <button class="text-link" id="unlock-open-proof" style="margin:0;color:#ffe88f">No code yet? Pay ₱99 via QR &amp; Upload Screenshot</button>
       </div>
     `);
     const pLink = document.getElementById('unlock-open-proof');
@@ -2736,7 +2736,7 @@
     let compressedDataUrl = '';
     openSheet(`
       <div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Payment Verification</p><h2 class="sheet-title">Upload Payment Proof</h2></div><button class="close-btn" data-close>×</button></div>
-      <p class="sheet-copy">Upload your payment receipt screenshot from GCash, Maya, GoTyme, or your banking app. The admin will be notified to check it and unlock your account or send your access code.</p>
+      <p class="sheet-copy">Please send <strong>₱99 (one-time payment)</strong> using the QR code on the About page, then upload your payment receipt screenshot from GCash, Maya, GoTyme, or your banking app. The admin will be notified to check it and unlock your account or send your access code.</p>
       <div class="auth-msg" id="proof-msg"></div>
       <div class="field-group">
         <label class="field-label">Payment Screenshot *</label>
