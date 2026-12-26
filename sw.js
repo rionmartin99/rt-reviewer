@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rt-reviewer-pwa-v19';
+const CACHE_NAME = 'rt-reviewer-pwa-v20';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ const CORE_ASSETS = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icons/favicon-32.png',
+  './icons/payment-qr.jpg'
 ];
 
 self.addEventListener('install', event => {

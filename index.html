@@ -704,6 +704,21 @@
       </div>
       <div class="sheet-actions" style="margin-top:8px"><button class="btn gold" id="about-install-pwa">📲 Install App for Offline Use</button></div>
       <p id="pwa-status-note" style="margin:10px 2px 0;font-size:11px;color:var(--muted);text-align:center"></p>
+
+      <div class="panel-card" style="margin-top:16px;text-align:center;border-color:rgba(255,211,67,0.45);background:linear-gradient(160deg,rgba(35,20,96,0.88),rgba(14,9,48,0.94))">
+        <div style="font-size:14.5px;font-weight:900;color:#ffe88f;margin-bottom:4px">Unlock Full Reviewer</div>
+        <p style="margin:0 0 12px;font-size:12px;color:#dfd9ff;line-height:1.45">Scan this QR code using <strong>GCash</strong>, <strong>Maya</strong>, <strong>GoTyme</strong>, or any InstaPay banking app, then upload your payment screenshot to unlock all 30 subjects, Accuracy Breakdown, and Coach Tips.</p>
+        <div style="display:inline-block;padding:8px;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,0.45)">
+          <img src="./icons/payment-qr.jpg" alt="Payment QR Code — GoTyme Bank InstaPay" style="display:block;width:100%;max-width:250px;height:auto;border-radius:12px">
+        </div>
+        <p style="margin:8px 0 12px;font-size:11px;color:var(--muted)">GoTyme Bank / InstaPay · LIONELL CRUZ · ••••••• 3891</p>
+        <div class="sheet-actions" style="margin-top:0">
+          <a class="btn" href="./icons/payment-qr.jpg" download="rt-reviewer-payment-qr.jpg" style="text-decoration:none">Save QR</a>
+          <button class="btn gold" id="about-upload-proof">Upload Payment Proof</button>
+        </div>
+      </div>
+
+      <p style="margin:18px 4px 4px;font-size:10.5px;color:rgba(195,187,232,0.58);text-align:center;letter-spacing:0.02em">Developed by Robotics and Innovations-Oriented Nexus</p>
     </section>
   </main>
 
@@ -1792,7 +1807,7 @@
 
   async function apiCall(payload) {
     const body = Object.assign({}, payload);
-    const needsDev = ['register', 'verify', 'login', 'resetPassword', 'me', 'heartbeat', 'sync', 'unlockWithCode'].includes(body.action);
+    const needsDev = ['register', 'verify', 'login', 'resetPassword', 'me', 'heartbeat', 'sync', 'unlockWithCode', 'submitPaymentProof'].includes(body.action);
     if (needsDev) {
       if (!body.deviceToken) body.deviceToken = getDeviceTokenSync();
       if (!body.deviceLabel) body.deviceLabel = getDeviceLabel();
@@ -2649,7 +2664,12 @@
         <button class="btn" data-close>Maybe Later</button>
         <button class="btn gold" id="unlock-submit">Unlock All 30</button>
       </div>
+      <div style="text-align:center;margin-top:10px">
+        <button class="text-link" id="unlock-open-proof" style="margin:0;color:#ffe88f">No code yet? Pay via QR &amp; Upload Screenshot</button>
+      </div>
     `);
+    const pLink = document.getElementById('unlock-open-proof');
+    if (pLink) pLink.addEventListener('click', () => { closeSheet(); openPaymentProofSheet(); });
     const showMsg = (txt, ok=false) => { const m = document.getElementById('unlock-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
     document.getElementById('unlock-submit').addEventListener('click', async () => {
       const code = document.getElementById('unlock-code-input').value.trim().toUpperCase();
@@ -2675,6 +2695,106 @@
       }
     });
   }
+
+  // ===== Payment Proof Screenshot Upload =====
+  function compressProofImage_(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read image.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file.'));
+        img.onload = () => {
+          const attempts = [
+            { maxW: 540, q: 0.68 },
+            { maxW: 460, q: 0.58 },
+            { maxW: 400, q: 0.48 },
+            { maxW: 340, q: 0.40 }
+          ];
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          for (const a of attempts) {
+            const scale = Math.min(1, a.maxW / img.width);
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', a.q);
+            if (dataUrl.length <= 125000) return resolve(dataUrl);
+          }
+          reject(new Error('Image is still too large — please upload a cropped screenshot.'));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openPaymentProofSheet() {
+    SFX.tap();
+    let compressedDataUrl = '';
+    openSheet(`
+      <div class="sheet-head"><div style="flex:1"><p class="sheet-eyebrow">Payment Verification</p><h2 class="sheet-title">Upload Payment Proof</h2></div><button class="close-btn" data-close>×</button></div>
+      <p class="sheet-copy">Upload your payment receipt screenshot from GCash, Maya, GoTyme, or your banking app. The admin will be notified to check it and unlock your account or send your access code.</p>
+      <div class="auth-msg" id="proof-msg"></div>
+      <div class="field-group">
+        <label class="field-label">Payment Screenshot *</label>
+        <input class="name-input" id="proof-file" type="file" accept="image/*" style="padding:8px">
+        <div id="proof-preview-wrap" style="display:none;margin-top:8px;text-align:center">
+          <img id="proof-preview" alt="Payment preview" style="max-width:100%;max-height:190px;border-radius:12px;border:1px solid rgba(255,211,67,0.45)">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Reference Number (optional)</label>
+        <input class="name-input" id="proof-ref" maxlength="60" placeholder="e.g. 1002 345 678901">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Note to Admin (optional)</label>
+        <input class="name-input" id="proof-note" maxlength="160" placeholder="Any extra details">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn" data-close>Cancel</button>
+        <button class="btn gold" id="proof-submit">Send to Admin</button>
+      </div>
+    `);
+    const showMsg = (txt, ok=false) => { const m = document.getElementById('proof-msg'); m.className = 'auth-msg ' + (ok?'ok':'err'); m.textContent = txt; };
+    document.getElementById('proof-file').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) { compressedDataUrl = ''; document.getElementById('proof-preview-wrap').style.display = 'none'; return; }
+      try {
+        showMsg('Preparing screenshot...', true);
+        compressedDataUrl = await compressProofImage_(f);
+        document.getElementById('proof-preview').src = compressedDataUrl;
+        document.getElementById('proof-preview-wrap').style.display = 'block';
+        document.getElementById('proof-msg').className = 'auth-msg';
+      } catch (err) {
+        compressedDataUrl = '';
+        showMsg(err.message || 'Could not load image.');
+      }
+    });
+    document.getElementById('proof-submit').addEventListener('click', async () => {
+      if (!navigator.onLine) return showMsg('Please connect to the internet to upload your screenshot.');
+      if (!compressedDataUrl) return showMsg('Please choose your payment screenshot first.');
+      const referenceNo = document.getElementById('proof-ref').value.trim();
+      const note = document.getElementById('proof-note').value.trim();
+      const btn = document.getElementById('proof-submit');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const resp = await apiCall({ action:'submitPaymentProof', token: auth && auth.token, imageData: compressedDataUrl, referenceNo, note });
+        if (resp.authExpired) { stopHeartbeat(); saveAuth(null); closeSheet(); updateAuthGate(); showToast(resp.error || 'Please sign in again.'); return; }
+        if (!resp.ok) return showMsg(resp.error || 'Could not upload screenshot.');
+        closeSheet(); SFX.complete(100, false);
+        showToast('Payment proof sent! Admin notified.');
+      } catch (err) {
+        showMsg(err.message || 'Could not reach server. Try again online.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send to Admin'; }
+      }
+    });
+  }
+  const aboutProofBtn = document.getElementById('about-upload-proof');
+  if (aboutProofBtn) aboutProofBtn.addEventListener('click', openPaymentProofSheet);
 
   async function refreshSessionOnBoot() {
     await initDeviceToken();
