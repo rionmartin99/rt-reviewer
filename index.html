@@ -2784,8 +2784,16 @@
         const resp = await apiCall({ action:'submitPaymentProof', token: auth && auth.token, imageData: compressedDataUrl, referenceNo, note });
         if (resp.authExpired) { stopHeartbeat(); saveAuth(null); closeSheet(); updateAuthGate(); showToast(resp.error || 'Please sign in again.'); return; }
         if (!resp.ok) return showMsg(resp.error || 'Could not upload screenshot.');
-        closeSheet(); SFX.complete(100, false);
-        showToast('Payment proof sent! Admin notified.');
+        SFX.complete(100, false);
+        openSheet(`
+          <div style="text-align:center;padding:8px 4px">
+            <img src="${REACTIONS.wink_thumbs}" alt="RT Coach" style="width:92px;height:92px;object-fit:contain;margin-bottom:6px">
+            <h2 class="sheet-title">Payment Proof Sent!</h2>
+            <p class="sheet-copy" style="margin-top:8px">Thank you! Please wait within <strong>12 hours</strong> for verification and approval from the app manager.<br><br>Once approved, all 30 subjects, Accuracy Breakdown, and Coach Tips will be unlocked — or your access code will be sent to your email.</p>
+            <div class="sheet-actions"><button class="btn primary" data-close>Got It</button></div>
+          </div>
+        `);
+        showToast('Sent! Please wait within 12 hours for approval.');
       } catch (err) {
         showMsg(err.message || 'Could not reach server. Try again online.');
       } finally {
