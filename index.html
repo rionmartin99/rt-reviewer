@@ -525,7 +525,20 @@
   }
   .insights-lock-icon svg { width: 22px; height: 22px; }
   .insights-lock-overlay strong { font-size: 15px; font-weight: 900; color: #fff; }
-  .insights-lock-overlay p { margin: 6px 0 13px; max-width: 270px; font-size: 12px; color: #ddd7ff; line-height: 1.42; }
+  .insights-lock-overlay p { margin: 6px 0 12px; max-width: 270px; font-size: 12px; color: #ddd7ff; line-height: 1.42; }
+  .insights-lock-overlay .btn { flex: 0 0 auto; min-height: 44px; padding: 0 24px; border-radius: 14px; font-size: 13px; font-weight: 900; }
+  .insights-lock-art {
+    width: 78px; height: 78px; border-radius: 20px; object-fit: cover;
+    opacity: 0.92; margin-bottom: 10px;
+    border: 1.5px solid rgba(255, 211, 67, 0.55);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 24px rgba(145, 76, 255, 0.35);
+    -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 100%);
+    mask-image: radial-gradient(circle, #000 62%, transparent 100%);
+  }
+  .insights-lock-bgimg {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0.14; mix-blend-mode: screen; pointer-events: none;
+  }
 
   /* Subtle Offline Mode Indicator */
   .offline-bar {
@@ -812,9 +825,18 @@
     };
   }
 
-  function loadState() {
+  function activeUserIdFromStorage_() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rt_reviewer_state_v4') || localStorage.getItem('rt_reviewer_state_v3');
+      const a = JSON.parse(localStorage.getItem('rt_reviewer_auth_v1') || 'null');
+      return (a && a.user && a.user.userId) ? String(a.user.userId) : '';
+    } catch { return ''; }
+  }
+  function stateKeyForUser_(uid) {
+    return uid ? `${STORAGE_KEY}__${uid}` : `${STORAGE_KEY}__anon`;
+  }
+  function loadStateForUser_(uid) {
+    try {
+      const raw = localStorage.getItem(stateKeyForUser_(uid));
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       const base = defaultState();
@@ -827,13 +849,26 @@
       return { ...base, ...parsed, decks };
     } catch { return defaultState(); }
   }
+  function loadState() {
+    return loadStateForUser_(activeUserIdFromStorage_());
+  }
 
   let state = loadState();
   let toastTimer, lastFocus = null, audioCtx = null;
   const QUESTION_BANK = window.RT_QUESTION_BANK || {};
 
-  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
-  try { if (!localStorage.getItem(STORAGE_KEY)) saveState(); } catch {}
+  function saveState() {
+    try {
+      const uid = (typeof auth !== 'undefined' && auth && auth.user && auth.user.userId)
+        ? String(auth.user.userId)
+        : activeUserIdFromStorage_();
+      localStorage.setItem(stateKeyForUser_(uid), JSON.stringify(state));
+    } catch {}
+  }
+  try {
+    const _initUid = activeUserIdFromStorage_();
+    if (!localStorage.getItem(stateKeyForUser_(_initUid))) saveState();
+  } catch {}
 
   
 
@@ -1798,11 +1833,34 @@
   let lastSyncText = '';
 
   function saveAuth(data) {
+    const prevUid = (auth && auth.user && auth.user.userId) ? String(auth.user.userId) : '';
+    const nextUid = (data && data.user && data.user.userId) ? String(data.user.userId) : '';
+    // Save outgoing user's progress under their own isolated key before switching
+    if (prevUid && prevUid !== nextUid) {
+      try { localStorage.setItem(stateKeyForUser_(prevUid), JSON.stringify(state)); } catch {}
+    }
     auth = data;
     try {
       if (data) localStorage.setItem(AUTH_KEY, JSON.stringify(data));
       else localStorage.removeItem(AUTH_KEY);
     } catch {}
+    // When logging out or switching to a different account, never leak old user's data!
+    if (prevUid !== nextUid) {
+      const prefs = {
+        sound: state.sound,
+        reminders: state.reminders,
+        reminderTime: state.reminderTime || '19:00',
+        emailReminders: state.emailReminders !== false
+      };
+      state = loadStateForUser_(nextUid);
+      state.sound = prefs.sound;
+      state.reminders = prefs.reminders;
+      state.reminderTime = prefs.reminderTime;
+      state.emailReminders = prefs.emailReminders;
+      liveLbData = null;
+      try { localStorage.removeItem(LB_CACHE_KEY); localStorage.removeItem(DIRTY_SYNC_KEY); } catch {}
+      saveState();
+    }
   }
 
   async function apiCall(payload) {
@@ -1836,9 +1894,36 @@
     return out;
   }
 
-  function applyCloudUser(u) {
+  function applyCloudUser(u, authoritative = false) {
     if (!u) return;
     if (u.displayName) state.userName = u.displayName;
+    if (authoritative) {
+      // Fresh authoritative hydrate for this account so nothing from any prior account leaks in
+      const fresh = defaultState();
+      fresh.userName = u.displayName || 'Student';
+      fresh.sound = state.sound;
+      fresh.reminders = state.reminders;
+      fresh.reminderTime = state.reminderTime || '19:00';
+      fresh.emailReminders = state.emailReminders !== false;
+      fresh.points = Number(u.points) || 0;
+      fresh.streak = Math.max(1, Number(u.streak) || 1);
+      fresh.lastStudyDate = String(u.lastStudyDate || '').slice(0, 10);
+      if (u.progress && typeof u.progress === 'object') {
+        Object.keys(u.progress).forEach(id => {
+          const p = u.progress[id], d = fresh.decks[id];
+          if (!d || !p) return;
+          d.sessionNum = p.s || 1;
+          d.cursor = Math.min(d.activeQueue.length - 1, p.c || 0);
+          d.totalAnswered = p.a || 0;
+          d.totalCorrect = p.r || 0;
+          d.completedSessions = p.d || 0;
+          d.bestAccuracy = p.b || 0;
+        });
+      }
+      state = fresh;
+      saveState();
+      return;
+    }
     if (typeof u.points === 'number' && u.points > state.points) state.points = u.points;
     if (typeof u.streak === 'number' && u.streak > state.streak) state.streak = u.streak;
     if (u.progress && typeof u.progress === 'object') {
@@ -2094,9 +2179,9 @@
           const t = getTotals();
           const resp = await apiCall({
             action: 'register', displayName, username, email, password: p1,
-            points: state.points, streak: state.streak,
-            totalAnswered: t.totalAnswered, totalCorrect: t.totalCorrect,
-            completedRounds: t.completedCycles, progress: packCompactProgress()
+            points: 0, streak: 1,
+            totalAnswered: 0, totalCorrect: 0,
+            completedRounds: 0, progress: {}
           });
           if (!resp.ok) return showMsg(resp.error || 'Could not sign up.');
           openAuthSheet('verify', resp.email);
@@ -2110,8 +2195,7 @@
           }
           if (!resp.ok) return showMsg(resp.error || 'Invalid login.');
           saveAuth({ token: resp.token, user: resp.user });
-          applyCloudUser(resp.user);
-          await syncProgress(true);
+          applyCloudUser(resp.user, true);
           renderAll(); closeSheet(); SFX.complete(100, false);
           showToast(`Welcome back, ${resp.user.displayName}!`);
           fetchLiveLeaderboard(false);
@@ -2189,8 +2273,7 @@
           const resp = await apiCall({ action:'verify', email:pendingEmail, code });
           if (!resp.ok) return showMsg(resp.error || 'Wrong code.');
           saveAuth({ token: resp.token, user: resp.user });
-          applyCloudUser(resp.user);
-          await syncProgress(true);
+          applyCloudUser(resp.user, true);
           renderAll(); updateAuthGate(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
           showToast(`Welcome, ${resp.user.displayName}!`);
           fetchLiveLeaderboard(false);
@@ -2309,7 +2392,7 @@
           }
           if (!resp.ok) return showMsg(resp.error || 'Invalid username or password.');
           saveAuth({ token: resp.token, user: resp.user });
-          applyCloudUser(resp.user);
+          applyCloudUser(resp.user, true);
           renderAll(); updateAuthGate(); startHeartbeat(); sendHeartbeat(); SFX.complete(100, false);
           showToast(`Welcome back, ${resp.user.displayName}!`);
           fetchLiveLeaderboard(false);
@@ -2453,10 +2536,11 @@
               <div class="insight-block"><div class="insight-block-title">Priority Focus Areas</div><div class="insight-row"><div class="insight-row-info"><strong>Personalized study coaching</strong><span>Exact strengths, weak areas, and a custom review plan.</span></div></div></div>
             </div>
             <div class="insights-lock-overlay">
-              <div class="insights-lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-              <strong>Accuracy Breakdown &amp; Coach Tips</strong>
-              <p>Unlock a 3D breakdown of your accuracy per subject plus personalized study coaching to boost your weak areas.</p>
-              <button class="btn gold" id="insights-unlock-btn" style="min-height:40px;padding:0 18px">Enter Access Code</button>
+              <img class="insights-lock-bgimg" src="${THUMB_MAP.imaging}" alt="" aria-hidden="true">
+              <img class="insights-lock-art" src="${THUMB_MAP.biostat}" alt="" aria-hidden="true">
+              <strong style="position:relative">Accuracy Breakdown &amp; Coach Tips</strong>
+              <p style="position:relative">Unlock a 3D breakdown of your accuracy per subject plus personalized study coaching to boost your weak areas.</p>
+              <button class="btn gold" id="insights-unlock-btn" style="position:relative">Enter Access Code</button>
             </div>
           </div>
         </div>`;
